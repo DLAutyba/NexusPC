@@ -1,0 +1,40 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+config.json
+config.*.json
+*.token
+*.secret
+secrets/
+credentials/
+
+# Build outputs
+build/
+build-*/
+dist/
+out/
+cmake-build-*/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.pdb
+*.ilk
+*.obj
+*.o
+*.a
+*.lib
+*.dll
+*.exe
+*.msi
+*.deb
+*.rpm
+
+# Runtime logs and local state
+*.log
+logs/
+crash-dumps/
+.DS_Store
+Thumbs.db

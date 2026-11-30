@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=NexusPC Control
+Comment=PC monitoring and Telegram Bot API control
+Exec=nexus-pc-control-gui
+Icon=nexus-pc-control
+Terminal=false
+Categories=System;Monitor;
+StartupNotify=true

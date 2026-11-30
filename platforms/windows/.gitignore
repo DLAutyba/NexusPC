@@ -1,0 +1,52 @@
+# CMake / IDE output
+/build-release-msvc/
+/build-release-mingw-ninja/
+/build-release-mingw-make/
+/build-test-msvc/
+/build-test-mingw-ninja/
+/build-test-mingw-make/
+/build/
+/build-release/
+/build-test/
+/nexus-pc-control/build/
+/nexus-pc-control/build-release/
+/nexus-pc-control/build-test/
+/dist/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+.ninja_deps
+.ninja_log
+.vs/
+.idea/
+
+# Local tests, runtime state and secrets
+/testdata/
+/nexus-pc-control/testdata/
+config.json
+nexus.log
+nexus.log.old
+.env
+.env.*
+*.token
+
+# Compiled / temporary output
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.obj
+*.lib
+*.exp
+*.user
+*.suo
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+# Sensitive local runtime state
+config.ini
+token.bin
+logs/
+NexusPC-*/
+NexusPC_*/

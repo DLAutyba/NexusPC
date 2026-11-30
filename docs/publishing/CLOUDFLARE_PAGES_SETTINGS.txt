@@ -1,0 +1,9 @@
+NexusPC Cloudflare Pages Git integration
+Repository: DLAutyba/NexusPC
+Production branch: main
+Root directory: /
+Framework preset: None
+Build command: (leave blank)
+Build output directory: website
+
+Important: create a NEW Pages project using Git integration. Do not delete the existing Direct Upload project until the new site is verified.

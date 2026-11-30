@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d11">
+  <meta name="description" content="NexusPC Project Hub — документация, история разработки, дорожная карта и архив исходных релизов Windows и Linux.">
+  <title>NexusPC Project Hub — Documentation & Releases</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <!-- NEXUSPC_STYLES -->
+  <!-- NEXUSPC_DATA -->
+</head>
+<body>
+<div class="noise" aria-hidden="true"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#docs" aria-label="NexusPC Project Hub home">
+      <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2218%22%20fill%3D%22%23101a22%22%20stroke%3D%22%23344e68%22%2F%3E%3Cpath%20d%3D%22M17%2044V20h6l18%2016V20h6v24h-6L23%2028v16h-6Z%22%20fill%3D%22%2362a8ff%22%2F%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2215%22%20r%3D%224%22%20fill%3D%22%2348d5ee%22%2F%3E%3C%2Fsvg%3E" alt="">
+      <span><b>NEXUS<span>PC</span></b><small>PROJECT HUB / 2026</small></span>
+    </a>
+    <div class="side-label">PROJECT WORKSPACE</div>
+    <nav class="side-nav" aria-label="Основная навигация">
+      <button class="nav-item active" data-tab="docs"><i>⌂</i> Документация <kbd>01</kbd></button>
+      <button class="nav-item" data-tab="roadmap"><i>⌁</i> История и roadmap <kbd>02</kbd></button>
+      <button class="nav-item" data-tab="archive"><i>▤</i> Архивы и релизы <kbd>03</kbd></button>
+    </nav>
+    <div class="side-rule"></div>
+    <div class="side-label">LATEST SOURCE BUILDS</div>
+    <button class="mini-release" data-tab="archive"><span><b>Windows 1.6.1</b><small>ZCode · source pre-release</small></span><em>↗</em></button>
+    <button class="mini-release" data-tab="archive"><span><b>Linux 0.5.0 Beta</b><small>CLI + Qt6 source</small></span><em>↗</em></button>
+    <div class="side-spacer"></div>
+    <div class="side-note"><div><i class="live-dot"></i> PROJECT SNAPSHOT</div><b>30 NOV 2026</b><p>История восстановлена по найденным ZIP, CHANGELOG и отчётам проверки.</p></div>
+    <div class="side-foot"><span>PUBLIC REPOSITORY / PUBLIC DOCS</span><span>v1.0</span></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb"><span>NEXUSPC</span><b>/</b><strong id="top-title">DOCUMENTATION</strong></div>
+      <div class="top-right"><span class="verified"><i></i> ARCHIVE VERIFIED · 30 NOV 2026</span><a class="repo-top-link" href="https://github.com/DLAutyba/NexusPC" target="_blank" rel="noopener noreferrer">GitHub Repository <b>↗</b></a></div>
+    </header>
+    <section class="tab active" id="tab-docs" data-title="DOCUMENTATION">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><i></i> CROSS-PLATFORM PC CONTROL / PROJECT DOCUMENTATION</div>
+          <h1>One control layer.<br><em>Every machine.</em></h1>
+          <p class="lead">NexusPC — проект локального управления и мониторинга компьютера через Telegram Bot API. Две независимые реализации: Windows на базе ZCode и Linux на базе C++ / systemd с опциональным Qt6 GUI.</p>
+          <div class="hero-actions"><button class="primary" data-tab="archive">Открыть архив релизов <b>↗</b></button><button class="quiet" data-tab="roadmap">История проекта <b>→</b></button></div>
+          <div class="hero-meta"><span>WINDOWS / ZCODE</span><span>LINUX / QT6 + CLI</span><span>TELEGRAM BOT API</span></div>
+        </div>
+        <div class="hero-art" aria-label="Схема связи Telegram, компьютера и NexusPC">
+          <div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div>
+          <div class="core"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2218%22%20fill%3D%22%23101a22%22%20stroke%3D%22%23344e68%22%2F%3E%3Cpath%20d%3D%22M17%2044V20h6l18%2016V20h6v24h-6L23%2028v16h-6Z%22%20fill%3D%22%2362a8ff%22%2F%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2215%22%20r%3D%224%22%20fill%3D%22%2348d5ee%22%2F%3E%3C%2Fsvg%3E" alt=""><b>NEXUS<br>PC</b><small>CONTROL HUB</small></div>
+          <div class="art-node telegram"><b>TELEGRAM BOT API</b><small>AUTHORIZED CHAT</small></div>
+          <div class="art-node pc"><b>WINDOWS / LINUX</b><small>LOCAL AGENT</small></div>
+          <div class="art-node pairing"><b>PAIRING</b><small>DEVICE BINDING</small></div>
+          <div class="art-caption">STATUS · DIAGNOSTICS · CONTROL<br><span>OUTBOUND HTTPS / TLS</span></div>
+        </div>
+      </div>
+      <div class="stats">
+        <article><small>UNIQUE ZIP CONTENTS</small><b id="stat-unique">47</b><span>уникальных опубликованных ZIP</span><i>▤</i></article>
+        <article><small>WINDOWS SOURCE</small><b>1.6.1</b><span>ZCode · source pre-release</span><i>▣</i></article>
+        <article><small>LINUX SOURCE</small><b>0.5.0</b><span>Beta · current snapshot</span><i>⌁</i></article>
+        <article><small>PLATFORM TRACKS</small><b>02</b><span>Windows + Linux</span><i>∞</i></article>
+      </div>
+      <div class="section-head"><div><small>01 / PRODUCT OVERVIEW</small><h2>Что такое NexusPC</h2></div><p>Не удалённый терминал и не универсальный shell. Это ограниченный набор управляемых функций, привязанных к авторизованному Telegram-пользователю.</p></div>
+      <div class="features">
+        <article><i class="feature-icon lime">◉</i><small>01 / MONITORING</small><h3>Состояние системы</h3><p>Сводка CPU, RAM, дисков, аптайма и состояния агента. Набор доступных метрик зависит от ОС и версии.</p><footer>STATUS / RESOURCES <b>↗</b></footer></article>
+        <article><i class="feature-icon mint">⌘</i><small>02 / TELEGRAM</small><h3>Управление через Bot API</h3><p>Команды и inline-меню в личном чате с сопряжённым пользователем. Токен бота, не личная Telegram-сессия.</p><footer>BOT API / PAIRING <b>↗</b></footer></article>
+        <article><i class="feature-icon blue">▣</i><small>03 / DIAGNOSTICS</small><h3>Диагностика и уведомления</h3><p>Статус соединения, безопасные диагностические сведения и оповещения о выбранных системных событиях.</p><footer>ALERTS / LOGS <b>↗</b></footer></article>
+        <article><i class="feature-icon amber">⛨</i><small>04 / SAFETY</small><h3>Ограниченные действия</h3><p>Опасные системные действия требуют отдельного подтверждения. Произвольное выполнение команд не является частью проекта.</p><footer>ALLOWLIST / CONFIRMATION <b>↗</b></footer></article>
+      </div>
+      <div class="section-head compact"><div><small>02 / QUICK START</small><h2>Инструкции по платформам</h2></div><p>Архивы содержат исходный код. Для запуска нужно собрать приложение на целевой ОС и настроить тестового Telegram-бота.</p></div>
+      <div class="segments"><button class="segment active" data-guide="windows">Windows 1.6.1</button><button class="segment" data-guide="linux">Linux 0.5.0 Beta</button></div>
+      <div class="guide" id="guide-windows">
+        <div class="guide-title"><i>01</i><div><small>WINDOWS / ZCODE</small><h3>Сборка и первый запуск</h3><p>Исходный проект C++20 / Win32. Пакет не содержит готового EXE.</p></div></div>
+        <ol class="steps">
+          <li><b>Скачай исходный ZIP</b><p>Используй `NexusPC_Windows_1.6.1_Source.zip` из вкладки архивов. Распакуй в отдельную папку, путь желательно без спецсимволов.</p></li>
+          <li><b>Подготовь Windows toolchain</b><p>Нужны CMake, C++ toolchain и Windows SDK. В проекте есть `build.bat` и инструкция `BUILD_WINDOWS_RU.md`.</p></li>
+          <li><b>Собери Release</b><p>Открой терминал в корне проекта и запусти команду ниже. Не запускай параллельно другой polling-агент с тем же Bot Token.</p><div class="code-row"><code>build.bat mingw -Clean</code><button data-copy="build.bat mingw -Clean">COPY</button></div></li>
+          <li><b>Создай отдельного тестового бота</b><p>Получи Bot Token через BotFather. Не вставляй токен в публичный GitHub, README или диагностические отчёты.</p></li>
+          <li><b>Настрой pairing и проверь</b><p>Запусти приложение, внеси токен в интерфейсе, выполни сопряжение и проверь сначала безопасные команды `/status`, `/resources`, `/device`.</p></li>
+          <li><b>Проверь автозапуск</b><p>Он работает после входа пользователя в Windows. Уведомление Online требует pairing, включённой настройки уведомлений и доступа к сети.</p></li>
+        </ol>
+        <div class="notice"><b>Проверено не полностью:</b> Windows 1.6.1 прошла статический аудит 30/30, но native build, GUI runtime, installer и live Telegram E2E в проверочной среде не выполнялись.</div>
+        <div class="guide-foot">SOURCE ONLY · WINDOWS 10/11 x64 TARGET · TEST WITH A SEPARATE BOT</div>
+      </div>
+      <div class="guide hidden" id="guide-linux">
+        <div class="guide-title"><i class="mint-number">02</i><div><small>LINUX / C++ CLI + OPTIONAL QT6 GUI</small><h3>Установка на CachyOS / Arch Linux</h3><p>Linux 0.5.0 Beta. Агент и GUI имеют независимые механизмы автозапуска.</p></div></div>
+        <ol class="steps">
+          <li><b>Скачай и распакуй ZIP</b><p>Используй `NexusPC_Linux_0.5.0_Beta_Source.zip`. Распакуй проект в отдельный каталог.</p></li>
+          <li><b>Открой терминал в корне</b><p>Убедись, что установлены компилятор C++, CMake, curl development files, systemd user session и Qt6 Widgets для GUI.</p></li>
+          <li><b>Запусти установщик из исходников</b><div class="code-row"><code>bash linux/scripts/install-from-source.sh</code><button data-copy="bash linux/scripts/install-from-source.sh">COPY</button></div><p>Скрипт проверяет зависимости, собирает проект и запускает тесты перед установкой.</p></li>
+          <li><b>Настрой Telegram</b><p>Введи токен отдельного тестового бота и Telegram User ID через интерфейс. Не передавай секрет через аргументы командной строки.</p></li>
+          <li><b>Включи автозапуск отдельно</b><p>В настройках выбери автозапуск Telegram-агента через user systemd и GUI через XDG Autostart. Это два независимых переключателя.</p></li>
+          <li><b>Проверь журнал</b><p>Используй «Журнал агента» или `journalctl --user -u nexuspc-control.service`. Online/Offline уведомления дополнительно включаются на вкладке Telegram.</p></li>
+        </ol>
+        <div class="notice"><b>Ограничение:</b> CLI собран и проверен. Qt6 GUI не компилировался в исходной release-среде. Токен хранится в config.json с правами 0600 в каталоге 0700, но не зашифрован.</div>
+        <div class="guide-foot">BETA SOURCE · SYSTEMD USER SESSION · GUI NEEDS QT6 WIDGETS</div>
+      </div>
+      <div class="section-head"><div><small>03 / COMMAND SURFACE</small><h2>Функции Telegram</h2></div><p>Набор команд и доступность отдельных возможностей различаются между выпусками. Таблица отражает общий контракт последних веток, а не гарантирует присутствие каждой команды в каждом snapshot.</p></div>
+      <div class="commands">
+        <div class="command-head"><span>COMMAND / AREA</span><span>НАЗНАЧЕНИЕ</span><span>КАТЕГОРИЯ</span></div>
+        <div class="command"><code>/status</code><span>Состояние агента и подключение</span><i>STATUS</i></div>
+        <div class="command"><code>/resources</code><span>Сводка ресурсов системы</span><i>MONITORING</i></div>
+        <div class="command"><code>/device</code><span>Installation ID и сведения об устройстве (ветки, где реализовано)</span><i>IDENTITY</i></div>
+        <div class="command"><code>/disks</code><span>Сведения о локальных дисках (Windows 1.4.0+ snapshot)</span><i>DIAGNOSTICS</i></div>
+        <div class="command"><code>/alerts</code><span>Настройка пороговых уведомлений (Windows 1.4.0+ snapshot)</span><i>NOTIFICATIONS</i></div>
+        <div class="command"><code>/processes</code><span>Список процессов (если доступно в сборке)</span><i>DIAGNOSTICS</i></div>
+        <div class="command"><code>/screenshot</code><span>Скриншот по команде авторизованного пользователя</span><i>DIAGNOSTICS</i></div>
+        <div class="command"><code>/lock · /shutdown · /restart</code><span>Ограниченные локальные действия с подтверждением</span><i>CONTROL</i></div>
+        <div class="command"><code>/cancel</code><span>Отмена собственного ожидающего действия, где поддерживается</span><i>CONTROL</i></div>
+        <div class="command-foot">Список носит справочный характер. Реальные команды смотри в CHANGELOG/README выбранного ZIP. Не используй его как гарантию совместимости между версиями.</div>
+      </div>
+      <div class="section-head"><div><small>04 / SECURITY MODEL</small><h2>Границы безопасности</h2></div><p>Система строится вокруг явного сопряжения, списка разрешённых действий и одного владельца Telegram polling на каждый Bot Token.</p></div>
+      <div class="security-grid">
+        <article><b>01</b><div><h3>Только Telegram Bot API</h3><p>Проект использует bot token и Bot API. Он не импортирует пользовательские MTProto-сессии, cookies или Telegram Desktop `tdata`.</p></div><small>DESIGN BOUNDARY</small></article>
+        <article><b>02</b><div><h3>Один авторизованный пользователь</h3><p>Pairing связывает установку с конкретным Telegram-пользователем. Критичные callback требуют проверки владельца и подтверждения.</p></div><small>PAIRING</small></article>
+        <article><b>03</b><div><h3>Никакого удалённого shell</h3><p>Не добавлять произвольные PowerShell, CMD, Bash или другие механизмы выполнения команд. Допустимы только явно перечисленные функции.</p></div><small>ALLOWLIST</small></article>
+        <article><b>04</b><div><h3>Учитывай конфликт 409</h3><p>Нельзя использовать один Bot Token в нескольких независимых polling-процессах одновременно. До Relay используй разные токены для разных ПК.</p></div><small class="warn">HTTP 409</small></article>
+        <article><b>05</b><div><h3>Не публикуй секреты</h3><p>Не загружай config.json, Bot Token, Telegram ID, пользовательские логи, скриншоты или тестовые данные в открытый репозиторий.</p></div><small class="warn">PUBLIC REPO RISK</small></article>
+        <article><b>06</b><div><h3>Не путай статический аудит с тестом</h3><p>Проверка исходников и CRC не доказывают, что GUI собран, приложение запускается или Telegram E2E пройден.</p></div><small>RELEASE QUALITY</small></article>
+      </div>
+      <div class="section-head"><div><small>05 / ENGINEERING NOTES</small><h2>Отчёты и первоисточники</h2></div><p>Ключевые документы из архива проекта. Они содержат детали проверок, найденные дефекты, ограничения и следующие технические этапы.</p></div>
+      <div class="report-library">
+        <a href="docs/reports/NexusPC_AUDIT_AND_ROADMAP_RU.md"><small>BASELINE AUDIT</small><b>Аудит Windows 1.5.5 и Linux 0.3.1</b><span>Сравнение версий, lineage, ограничения и план обновлений ↗</span></a>
+        <a href="docs/reports/NexusPC_Linux_0.5.0_Validation_RU.md"><small>LINUX 0.5.0</small><b>Validation report</b><span>Проверки CLI, systemd, XDG Autostart и известные ограничения ↗</span></a>
+        <a href="docs/reports/NexusPC_ZCode_TechnicalReview.md"><small>ZCODE ENGINEERING</small><b>Технический разбор ZCode</b><span>Жизненный цикл окна, потоки, pairing, тесты и безопасность ↗</span></a>
+        <a href="docs/reports/NexusPC_Second_Audit_Report_2026-11-29.md"><small>RELEASE QUALITY</small><b>Повторный аудит</b><span>Дополнительные дефекты и результаты повторной проверки ↗</span></a>
+        <a href="docs/reports/NexusPC_Next_Update_Roadmap_RU.md"><small>NEXT RELEASES</small><b>План следующих обновлений</b><span>Linux 0.6.0 → 1.0.0, Relay и Windows 2.0.0 ↗</span></a>
+        <a href="docs/reports/MULTI_DEVICE_ROADMAP_RU.md"><small>MULTI-DEVICE</small><b>Архитектура Relay</b><span>Устройства, ключи, адресация команд, revoke и критерии готовности ↗</span></a>
+      </div>
+      <div class="agreement">
+        <div class="agreement-symbol">§</div><div><small>LICENSE / PROJECT AGREEMENT</small><h2>Лицензия и условия использования</h2><p>В проверенных пакетах Windows 1.6.1 и Linux 0.5.0 присутствует файл MIT LICENSE. Для конкретного ZIP юридически значимым остаётся именно текст LICENSE внутри него. Этот раздел кратко объясняет условия, а не заменяет лицензию.</p>
+          <div class="agreement-columns"><div><b>Что разрешает MIT</b><p>Использовать, копировать, изменять, объединять, публиковать, распространять, сублицензировать и продавать копии ПО при сохранении уведомления об авторских правах и текста лицензии.</p></div><div><b>Что важно понимать</b><p>ПО предоставляется «AS IS», без гарантий. Авторы не несут ответственности в пределах, описанных лицензией. Пользователь отвечает за безопасную настройку, защиту токенов и соблюдение законов.</p></div></div>
+          <a href="archive/windows/releases/1.6.1/NexusPC_Windows_1.6.1_Source.zip" download>Windows 1.6.1 source + LICENSE ↗</a><span> · </span><a href="archive/linux/releases/0.5.0/NexusPC_Linux_0.5.0_Beta_Source.zip" download>Linux 0.5.0 source + LICENSE ↗</a>
+        </div>
+      </div>
+      <div class="end-note"><span>NEXUSPC / PROJECT KNOWLEDGE BASE</span><span>NEXUSPC PROJECT HUB · 30 NOV 2026</span></div>
+    </section>
+<section class="tab" id="tab-roadmap" data-title="HISTORY / ROADMAP">
+ <div class="page-intro"><div><div class="eyebrow"><i></i> RELEASE LINEAGE / ARCHITECTURE</div><h1>Не просто версии.<br><em>История решений.</em></h1><p>Ветки развивались параллельно. Здесь показано происхождение по архивам и CHANGELOG, а не выдуманная линейная нумерация.</p></div><aside><small>HISTORY RANGE</small><b>28.11 → 30.11</b><span>2026 · ARCHIVE SNAPSHOT</span></aside></div>
+ <div class="legend"><span><i class="lime-dot"></i>ZCode / Windows</span><span><i class="blue-dot"></i>Claude / Windows</span><span><i class="mint-dot"></i>Linux</span><span><i class="dash-dot"></i>Planned / not implemented</span></div>
+ <div class="origin"><i>N</i><div><small>28 NOV 2026 · EARLIEST FOUND SNAPSHOT</small><h2>NexusPC_Project.zip</h2><p>Исходный Windows C++20 / Win32 проект. Версия в названии отсутствует — номер 1.0.0 не присваиваем.</p></div><b>ORIGIN</b></div><div class="branch-label">THE PROJECT DIVERGES INTO SEPARATE IMPLEMENTATIONS <i></i></div>
+ <article class="track win-track"><header><div><i>▣</i><div><small>TRACK A / WINDOWS</small><h2>ZCode implementation</h2><p>Direct2D / DirectWrite · Win32 · Windows 10/11 x64</p></div></div><b class="track-current">CURRENT <em>1.6.1</em></b></header><div class="timeline-wrap"><div class="timeline nine">
+  <article><small>REVIEWED</small><b>1.2.1</b><p>Аудированная база ZCode. Исправления lifecycle, pairing и тестового контура.</p><i>ZCODE AUDITED</i></article>
+  <article><small>UI SERIES</small><b>1.2.2 → 1.2.8</b><p>MultiBuild, hotfix, audit fixes и обновление Dashboard.</p><i>MULTIBUILD</i></article>
+  <article><small>29 NOV</small><b>1.2.9</b><p>Карточки, типографика, статусные поверхности и размеры окна.</p><i>IMBA DASHBOARD</i></article>
+  <article><small>29 NOV</small><b>1.3.0</b><p>Три темы, Settings, анимации, улучшенная инструкция Wake-on-LAN.</p><i>THEMES / SETTINGS</i></article>
+  <article><small>SNAPSHOT</small><b>1.4.0</b><p>Installation ID, /device, /disks, /alerts. Development snapshot, не вся база 1.5.x.</p><i>DEVICE / ALERTS</i></article>
+  <article><small>BASELINE RESET</small><b>1.5.0</b><p>Основа 1.3.0 с выборочно перенесённой диагностикой из 1.4.0.</p><i>WINDOWS SOURCE</i></article>
+  <article><small>PATCH</small><b>1.5.5</b><p>Открытие папки логов, копирование Installation ID, обновление User-Agent.</p><i>MINOR UPDATE</i></article>
+  <article><small>RELIABILITY</small><b>1.6.0</b><p>Online notification retry, проверка Telegram, release packaging.</p><i>LIFECYCLE</i></article>
+  <article class="current"><small>CURRENT SOURCE</small><b>1.6.1</b><p>Компактное Telegram-меню из пяти разделов, вложенная навигация и Back.</p><i>LATEST · 204 KB</i></article>
+ </div></div><div class="track-note"><b>ВАЖНО:</b> 1.5.0 не является буквальным наследником всех исходников 1.4.0. Это подтверждено аудитом и README текущего 1.6.1.</div></article>
+ <article class="track claude-track"><header><div><i>◈</i><div><small>TRACK B / WINDOWS</small><h2>Claude implementation</h2><p>Отдельная реализация · собственные исходники и UI</p></div></div><b class="experimental">EXPERIMENTAL</b></header><div class="claude-flow"><div><small>PARALLEL SERIES</small><b>1.1.1 → 1.1.8</b><p>MultiBuild: исправления интерфейса, потоков, сборки и UX.</p></div><span>→</span><div><small>GUI REDESIGN</small><b>1.2.0 ImbaUI</b><p>Вертикальная навигация, карточный Dashboard, адаптивная раскладка и DPI.</p></div><span>→</span><div class="dashed"><small>PARALLEL PROTOTYPE</small><b>GUI Redesign</b><p>Экспериментальная переработка Win32 GUI. Не замена ZCode 1.6.1.</p></div></div></article>
+ <article class="track linux-track"><header><div><i>⌁</i><div><small>TRACK C / LINUX</small><h2>Independent Linux implementation</h2><p>C++20 CLI agent · optional Qt6 GUI · systemd user service</p></div></div><b class="track-current mint-current">CURRENT <em>0.5.0 Beta</em></b></header><div class="timeline-wrap"><div class="timeline seven">
+  <article><small>ALPHA</small><b>0.1.0</b><p>Первый Linux source snapshot; отдельно есть Debian 13 x86-64 bundle.</p><i>CLI FOUNDATION</i></article>
+  <article><small>ALPHA</small><b>0.2.0</b><p>Qt6 GUI, Dashboard, настройки, процессы и security audit.</p><i>QT6 GUI</i></article>
+  <article><small>BETA</small><b>0.3.0</b><p>Network, resource alerts и lifecycle notifications.</p><i>CORE FEATURES</i></article>
+  <article><small>BETA</small><b>0.3.1</b><p>Настройки GUI, темы, частота обновления и завершение агента.</p><i>GUI SETTINGS</i></article>
+  <article><small>BETA</small><b>0.4.0</b><p>Единый lifecycle между GUI и systemd, диагностика и installer.</p><i>SYSTEMD CONTROL</i></article>
+  <article><small>HOTFIX</small><b>0.4.2 + HF1</b><p>Компактное Telegram-меню; hotfix исправляет недостающие объявления systemd state.</p><i>MENU / FIX</i></article>
+  <article class="current mint-current-node"><small>CURRENT SOURCE</small><b>0.5.0 Beta</b><p>Автозапуск агента и GUI независимо, журнал агента, диагностика HTTP 409.</p><i>LATEST · 92 KB</i></article>
+ </div></div><div class="track-note"><b>ТЕХНИЧЕСКОЕ ОГРАНИЧЕНИЕ:</b> Linux 0.5.0 CLI собирался и тестировался. Qt6 GUI не компилировался в исходной release-среде; токен пока хранится в JSON без шифрования.</div></article>
+ <div class="future-head"><div><small>NEXT / NOT YET IMPLEMENTED</small><h2>Куда проект движется</h2><p>Дорожная карта — план, а не список уже существующих функций.</p></div><b>PLANNED</b></div>
+ <div class="future-grid"><article><small>LINUX 0.6.0</small><h3>Device identity & settings</h3><p>Installation ID NXC-, единая карточка устройства, polish настроек и проверка systemd без подвисания GUI.</p><i>PLANNED</i></article><article><small>LINUX 0.7.x</small><h3>Secret Service / KWallet</h3><p>Перенос Bot Token в системное хранилище секретов с миграцией и безопасным fallback.</p><i>PLANNED</i></article><article><small>LINUX 0.8.x → 1.0.0</small><h3>Stabilization</h3><p>Сборки Qt6, CachyOS/KDE runtime, установка/обновление, Telegram E2E и функциональный паритет.</p><i>PLANNED</i></article><article class="relay"><small>LINUX 1.5.0</small><h3>Первая фаза Relay</h3><p>Единый Telegram ingress, реестр устройств, исходящие TLS-соединения, адресация команд, pairing и revoke. Сначала Linux-узлы.</p><i>ARCHITECTURE MILESTONE</i></article><article class="relay"><small>WINDOWS 2.0.0</small><h3>Windows Relay client</h3><p>Подключение Windows-агента к тому же Relay-протоколу после Linux-фазы.</p><i>ARCHITECTURE MILESTONE</i></article></div>
+ <div class="principle"><b>∞</b><div><small>ARCHITECTURE RULE</small><h3>One Telegram ingress. Multiple authenticated nodes.</h3><p>До появления Relay нельзя запускать несколько polling-агентов с одним Bot Token. Используй отдельный токен на каждый ПК. Relay должен принимать только адресованные ему команды и не добавлять удалённый shell.</p></div></div>
+</section>
+<section class="tab" id="tab-archive" data-title="ARCHIVE / RELEASES">
+ <div class="page-intro"><div><div class="eyebrow"><i></i> SOURCE REGISTRY / DOWNLOADS</div><h1>Каждый архив.<br><em>На своём месте.</em></h1><p>Каталог отсортирован от старых архивных записей к новым по дате их сохранения в библиотеке. Дата на карточке — дата появления записи в архиве, а не обязательно дата создания сборки. Повторные загрузки объединены по SHA-256, исходные имена сохранены.</p></div><aside><b id="archive-total">47</b><small>UNIQUE CONTENTS</small><span>47 downloadable archives</span></aside></div>
+ <div class="warning"><b>!</b><div><strong>Только проверенные публичные архивы.</strong><p>В каталоге представлены 47 уникальных ZIP. Устаревшие и служебные пакеты с исполняемыми файлами, кэшем или тестовыми данными не включены в публичную раздачу.</p></div></div>
+ <div class="archive-toolbar"><label class="search"><span>⌕</span><input id="archive-search" type="search" placeholder="Поиск по версии, имени или SHA-256..."></label><div class="filters" id="archive-filters"><button class="active" data-filter="all">Все <b id="count-all">47</b></button><button data-filter="original">Origin</button><button data-filter="zcode">ZCode</button><button data-filter="claude">Claude</button><button data-filter="linux">Linux</button></div></div>
+ <div class="archive-status"><span>● 47 AVAILABLE DOWNLOADS</span><span id="archive-shown">47 ITEMS SHOWN</span><span>OLDEST → NEWEST · HASH-VERIFIED</span></div><div id="archive-list" class="archive-list"></div><div id="archive-empty" class="empty hidden"><b>Ничего не найдено</b><span>Измени поиск или фильтр.</span></div>
+ <div class="archive-note"><b>Публичный каталог:</b> ZIP можно скачать напрямую, а исходный файл и его историю открыть в <a href="https://github.com/DLAutyba/NexusPC" target="_blank" rel="noopener noreferrer">официальном репозитории NexusPC ↗</a>. Исторические дубликаты объединены по SHA-256. Непроверенные и служебные пакеты в публичную выдачу не включены.</div>
+ <div class="latest-downloads"><div><small>LATEST SOURCE PACKAGES</small><h2>Актуальные файлы</h2><p>Включены в этот комплект и скачиваются без GitHub.</p></div><div class="download-cards"><a href="archive/windows/releases/1.6.1/NexusPC_Windows_1.6.1_Source.zip" download><small>WINDOWS</small><b>1.6.1 Source ZIP</b><span>204 KB · SHA-256 verified</span><i>↓</i></a><a href="archive/linux/releases/0.5.0/NexusPC_Linux_0.5.0_Beta_Source.zip" download><small>LINUX</small><b>0.5.0 Beta Source ZIP</b><span>92 KB · SHA-256 verified</span><i>↓</i></a></div></div>
+</section>
+<footer class="site-footer"><div><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2218%22%20fill%3D%22%23101a22%22%20stroke%3D%22%23344e68%22%2F%3E%3Cpath%20d%3D%22M17%2044V20h6l18%2016V20h6v24h-6L23%2028v16h-6Z%22%20fill%3D%22%2362a8ff%22%2F%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2215%22%20r%3D%224%22%20fill%3D%22%2348d5ee%22%2F%3E%3C%2Fsvg%3E" alt=""><b>NEXUSPC</b><span>PROJECT HUB</span></div><span>NEXUSPC PROJECT HUB · 30 NOV 2026</span><span>BUILT FOR CLARITY, NOT HYPE.</span></footer>
+</main></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- NEXUSPC_APP -->
+</body></html>

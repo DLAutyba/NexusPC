@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d11">
+  <meta name="description" content="NexusPC Project Hub — документация, история разработки, дорожная карта и архив исходных релизов Windows и Linux.">
+  <title>NexusPC Project Hub — Documentation & Releases</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <style>
+:root{--bg:#090d11;--panel:#111a20;--panel2:#142128;--line:rgba(207,232,224,.10);--line2:rgba(207,232,224,.18);--text:#eaf1ed;--muted:#93a49c;--sub:#60716b;--lime:#62a8ff;--mint:#48d5ee;--blue:#85baff;--amber:#f2c477;--shadow:0 22px 80px rgba(0,0,0,.26)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.012em}button,input{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.noise{position:fixed;inset:0;pointer-events:none;z-index:10;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E")}.shell{min-height:100vh}.sidebar{width:254px;position:fixed;inset:0 auto 0 0;background:#0b1115;border-right:1px solid var(--line);padding:26px 18px 18px;display:flex;flex-direction:column;z-index:30}.brand{display:flex;align-items:center;gap:12px;padding:0 8px 34px}.brand img{width:43px;height:43px}.brand span{display:grid;line-height:1}.brand b{font-size:17px;letter-spacing:.13em;font-weight:850}.brand b span{color:var(--lime)}.brand small{margin-top:7px;color:var(--sub);font-size:9px;letter-spacing:.24em;font-weight:750}.side-label{font-size:9px;letter-spacing:.19em;color:#5f706c;font-weight:850;padding:0 10px 12px}.side-nav{display:grid;gap:5px}.nav-item{border:1px solid transparent;background:transparent;color:#91a19c;display:flex;align-items:center;gap:12px;text-align:left;padding:11px;border-radius:11px;font-size:12px;font-weight:680;transition:.2s}.nav-item:hover{background:#121d22;color:var(--text)}.nav-item.active{color:var(--lime);background:rgba(98,168,255,.07);border-color:rgba(98,168,255,.15)}.nav-item kbd{margin-left:auto;color:#53645f;font-size:9px;letter-spacing:.1em}.nav-item i{font-style:normal;font-size:18px;width:20px;text-align:center}.side-rule{height:1px;background:var(--line);margin:24px 2px}.dot,.legend i{width:8px;height:8px;border-radius:100%;display:inline-block;flex:none}.lime-dot{background:var(--lime);box-shadow:0 0 12px rgba(98,168,255,.4)}.mint-dot{background:var(--mint);box-shadow:0 0 12px rgba(72,213,238,.35)}.blue-dot{background:var(--blue)}.mini-release{width:100%;display:flex;align-items:center;gap:10px;padding:10px;background:transparent;border:0;border-radius:10px;color:var(--text);text-align:left}.mini-release:hover{background:#131e23}.mini-release span{display:grid;line-height:1.25}.mini-release b{font-size:11px}.mini-release small{font-size:9px;color:var(--sub);margin-top:4px}.mini-release em{font-style:normal;margin-left:auto;color:#61736d}.side-spacer{flex:1}.side-note{border:1px solid rgba(98,168,255,.13);background:linear-gradient(145deg,rgba(98,168,255,.055),rgba(17,26,32,.8));border-radius:13px;padding:13px;margin:12px 0 19px}.side-note div{display:flex;align-items:center;gap:7px;color:var(--lime);font-size:8px;font-weight:850;letter-spacing:.13em}.live-dot{height:6px;width:6px;background:var(--lime);border-radius:100%;box-shadow:0 0 10px var(--lime)}.side-note>b{display:block;font-size:17px;letter-spacing:.05em;margin-top:8px}.side-note p{font-size:10px;color:#82928c;line-height:1.5;margin:5px 0 0}.side-foot{display:flex;justify-content:space-between;color:#4f625c;font-size:8px;letter-spacing:.09em;font-weight:750}.main{margin-left:254px;min-height:100vh;max-width:1800px;padding:0 48px}.topbar{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(9,13,17,.88);backdrop-filter:blur(18px);z-index:20;margin:0 -48px;padding:0 48px}.crumb{display:flex;align-items:center;gap:11px;color:#697a74;font-size:9px;font-weight:850;letter-spacing:.18em}.crumb b{color:#34443e}.crumb strong{color:#c3d0ca}.top-right{display:flex;align-items:center;gap:13px}.verified{font-size:8px;letter-spacing:.1em;color:#82918b;border:1px solid var(--line);border-radius:30px;padding:7px 10px}.verified i{display:inline-block;width:6px;height:6px;background:var(--mint);border-radius:100%;margin-right:7px;box-shadow:0 0 10px var(--mint)}.gear{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:transparent;color:#aab8b2;font-size:17px}.tab{display:none;max-width:1440px;margin:0 auto;padding:38px 0 28px}.tab.active{display:block;animation:enter .35s ease}@keyframes enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+/* overview hero */
+.hero{min-height:438px;display:grid;grid-template-columns:1.04fr .96fr;border:1px solid rgba(98,168,255,.13);border-radius:24px;background:radial-gradient(ellipse at 68% 28%,rgba(49,106,180,.18),transparent 40%),linear-gradient(120deg,#121d21,#0c1419 68%,#101b20);overflow:hidden;position:relative;box-shadow:var(--shadow)}.hero:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(98,168,255,.4),transparent)}.hero-copy{padding:48px 0 42px 45px;position:relative;z-index:2}.eyebrow{display:flex;align-items:center;gap:10px;color:#8da39a;font-size:9px;font-weight:850;letter-spacing:.16em}.eyebrow>i{width:24px;height:1px;background:var(--lime);display:inline-block}.eyebrow small{border:1px solid var(--line2);border-radius:4px;padding:3px 6px;font-size:8px;color:#6f817a}.hero h1,.page-intro h1{font-size:clamp(38px,4vw,62px);line-height:1.04;letter-spacing:-.055em;font-weight:730;margin:24px 0 18px}.hero h1 em,.page-intro h1 em{font-style:normal;color:var(--lime)}.lead{max-width:540px;font-size:14px;color:#9eada7;line-height:1.75}.hero-actions{display:flex;align-items:center;gap:19px;margin-top:26px}.primary{display:inline-flex;align-items:center;justify-content:center;gap:20px;background:var(--lime);color:#101b2b;border:0;border-radius:9px;padding:12px 16px;font-size:11px;font-weight:850;box-shadow:0 7px 24px rgba(98,168,255,.1);transition:transform .18s,box-shadow .18s}.primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(98,168,255,.18)}.primary b{font-size:17px;line-height:10px}.quiet{background:transparent;border:0;color:#a7b5af;font-size:11px;font-weight:750;padding:8px 0}.quiet:hover{color:var(--lime)}.quiet b{font-size:16px;margin-left:6px}.hero-meta{display:flex;gap:17px;margin-top:34px;color:#71827b;font-size:9px;font-weight:750;letter-spacing:.05em}.hero-meta span:first-letter{color:var(--lime)}.hero-art{position:relative;min-height:400px;overflow:hidden}.hero-art:before{content:"";position:absolute;width:420px;height:420px;border-radius:100%;background:radial-gradient(circle,rgba(72,213,238,.09),transparent 65%);top:0;left:40px}.orbit{position:absolute;border:1px solid rgba(72,213,238,.13);border-radius:100%;top:50%;left:55%;transform:translate(-50%,-50%)}.o1{width:240px;height:240px}.o2{width:335px;height:335px;border-style:dashed;opacity:.7}.o3{width:435px;height:435px;opacity:.3}.core{width:132px;height:132px;position:absolute;top:50%;left:55%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 20%,#263b3b,#101a1e 70%);border:1px solid rgba(98,168,255,.37);box-shadow:0 0 0 12px rgba(98,168,255,.025),0 0 50px rgba(72,213,238,.1);display:flex;flex-direction:column;align-items:center;justify-content:center}.core img{width:37px;height:37px}.core b{font-size:11px;line-height:1.06;font-weight:900;letter-spacing:.12em;text-align:center;margin-top:6px}.core small{font-size:7px;letter-spacing:.15em;color:var(--mint);margin-top:7px}.art-node{position:absolute;background:rgba(13,23,27,.95);border:1px solid rgba(158,188,174,.22);border-radius:11px;padding:9px 11px;min-width:105px;display:grid;box-shadow:0 12px 35px rgba(0,0,0,.25)}.art-node b{font-size:8px;letter-spacing:.1em}.art-node small{font-size:7px;color:#788b82;letter-spacing:.07em}.telegram{top:14%;left:54%;color:var(--mint)}.pc{bottom:17%;left:17%;color:var(--lime)}.pairing{bottom:12%;right:5%;color:var(--blue)}.art-caption{position:absolute;left:45%;bottom:4%;font-size:7px;letter-spacing:.15em;color:#637c70;text-align:center;line-height:1.8}.art-caption span{color:#42554f}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0 62px}.stats article{position:relative;min-height:115px;padding:17px 18px;background:linear-gradient(145deg,#121c22,#0f171c);border:1px solid var(--line);border-radius:14px;overflow:hidden}.stats small{display:block;color:#6f8279;font-size:8px;font-weight:850;letter-spacing:.12em}.stats b{display:block;font-size:29px;letter-spacing:-.04em;margin-top:7px;line-height:1.1}.stats span{display:block;color:#788880;font-size:9px;margin-top:6px}.stats article>i{position:absolute;right:17px;top:34px;font-size:23px;color:var(--lime);opacity:.75;font-style:normal}
+/* overview content */
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:26px;margin:54px 0 20px}.section-head small,.guide-title small,.agreement small,.publish-step small,.publish-aside small,.latest-downloads>div>small{color:#71847c;font-size:8px;letter-spacing:.19em;font-weight:900}.section-head h2,.future-head h2{font-size:28px;letter-spacing:-.04em;margin:7px 0 0}.section-head>p{max-width:455px;color:#84948d;font-size:11px;margin:0 0 4px;line-height:1.7}.features{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.features article{min-height:226px;background:linear-gradient(155deg,#131e24,#10171c);border:1px solid var(--line);border-radius:15px;padding:18px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}.features article:hover{border-color:rgba(98,168,255,.23);transform:translateY(-3px)}.feature-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;font-size:18px;margin-bottom:21px;font-style:normal}.feature-icon.lime{background:rgba(98,168,255,.1);color:var(--lime)}.feature-icon.mint{background:rgba(72,213,238,.1);color:var(--mint)}.feature-icon.blue{background:rgba(133,186,255,.1);color:var(--blue)}.feature-icon.amber{background:rgba(242,196,119,.1);color:var(--amber)}.features article>small{font-size:8px;color:#677971;letter-spacing:.13em;font-weight:850}.features h3{font-size:15px;margin:8px 0}.features p{font-size:10px;color:#85968f;line-height:1.7;margin:0}.features footer{position:absolute;bottom:15px;left:18px;right:18px;padding-top:10px;border-top:1px solid var(--line);color:#60716a;font-size:7px;letter-spacing:.13em;font-weight:850}.features footer b{float:right;color:#9dad9f;font-size:12px}.compact{margin-top:64px}.segments{border:1px solid var(--line);padding:3px;border-radius:9px;display:flex;gap:3px}.segment{border:0;background:transparent;color:#82928a;padding:7px 11px;border-radius:6px;font-size:9px;font-weight:800}.segment.active{background:#24332f;color:var(--lime)}.guide{border:1px solid var(--line);border-radius:17px;background:linear-gradient(135deg,#141f25,#10181d);padding:23px 24px;margin-top:18px}.guide-title{display:flex;gap:16px;align-items:start;padding-bottom:19px;border-bottom:1px solid var(--line)}.guide-title>i{width:37px;height:37px;display:grid;place-items:center;background:rgba(98,168,255,.1);color:var(--lime);border-radius:10px;font-size:16px;font-weight:850;font-style:normal}.guide-title .mint-number{color:var(--mint);background:rgba(72,213,238,.1)}.guide-title h3{font-size:18px;margin:4px 0}.guide-title p{font-size:10px;color:#879790;margin:0}.guide-title small{color:#7a8a82}.steps{padding:8px 0 0;margin:0;list-style:none;display:grid;grid-template-columns:repeat(2,1fr);column-gap:35px;counter-reset:step}.steps li{padding:13px 0;counter-increment:step}.steps li b{font-size:11px}.steps p{font-size:10px;color:#82928b;line-height:1.6;margin:4px 0}.steps code,.notice code,.publish-step code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#d4e4dc;font-size:9px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:4px;padding:2px 5px}.code-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;margin-top:8px;background:#0b1115;border:1px solid var(--line);border-radius:8px}.code-row code{background:none;border:0;padding:0;overflow-wrap:anywhere}.code-row button{flex:none;background:transparent;border:1px solid var(--line);border-radius:5px;color:#9bac9f;font-size:7px;letter-spacing:.1em;padding:5px 7px}.code-row button:hover{color:var(--lime);border-color:rgba(98,168,255,.4)}.guide-foot{border-top:1px solid var(--line);padding-top:15px;margin-top:9px;color:#b5c3bb;font-size:8px;letter-spacing:.1em}.mint-text{color:var(--mint)}.notice{padding:11px 13px;border-radius:8px;background:rgba(242,196,119,.07);border:1px solid rgba(242,196,119,.2);font-size:10px;color:#c0b392;line-height:1.6;margin-top:12px}.notice b{color:var(--amber)}.commands{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#10181d}.command-head,.command{display:grid;grid-template-columns:230px 1fr 115px;align-items:center;gap:14px;padding:11px 17px}.command-head{font-size:7px;color:#677871;font-weight:900;letter-spacing:.15em;background:#141f24}.command{border-top:1px solid var(--line);font-size:10px;color:#94a39c}.command code{font-size:10px;color:#d8e6de;font-family:ui-monospace,Consolas,monospace}.command i{font-size:7px;letter-spacing:.1em;color:#6e8d7e;font-style:normal;font-weight:850}.command-foot{padding:12px 17px;border-top:1px solid var(--line);font-size:9px;color:#71827a}.security-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.security-grid article{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:start;padding:15px;background:#111a20;border:1px solid var(--line);border-radius:12px}.security-grid article>b{font-size:10px;color:#61766d;padding-top:2px}.security-grid h3{font-size:11px;margin:0 0 4px}.security-grid p{font-size:9px;line-height:1.65;color:#83938c;margin:0}.security-grid article>small{font-size:7px;letter-spacing:.08em;padding:4px 6px;border-radius:4px;background:rgba(72,213,238,.08);color:var(--mint);border:1px solid rgba(72,213,238,.15);white-space:nowrap}.security-grid article>small.warn{color:var(--amber);border-color:rgba(242,196,119,.16);background:rgba(242,196,119,.06)}.agreement{display:grid;grid-template-columns:50px 1fr;gap:22px;border:1px solid rgba(133,186,255,.19);background:linear-gradient(120deg,rgba(133,186,255,.06),rgba(17,26,32,.9));padding:25px;border-radius:16px;margin-top:56px}.agreement-symbol{width:42px;height:42px;border-radius:12px;background:rgba(133,186,255,.12);display:grid;place-items:center;color:var(--blue);font-size:23px}.agreement h2{font-size:20px;letter-spacing:-.03em;margin:6px 0 7px}.agreement p{font-size:10px;color:#8c9d95;line-height:1.7}.agreement-columns{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:17px}.agreement-columns b{font-size:10px}.agreement-columns p{color:#82928b;font-size:9px;line-height:1.7}.agreement a{font-size:9px;color:var(--blue);font-weight:800}.end-note{display:flex;justify-content:space-between;color:#54665f;font-size:8px;letter-spacing:.15em;font-weight:850;margin:32px 0 0}
+/* roadmap */
+.page-intro{display:flex;align-items:end;justify-content:space-between;gap:25px;padding:15px 0 31px}.page-intro h1{font-size:clamp(36px,4vw,56px);margin:18px 0 13px}.page-intro p{max-width:690px;color:#899a92;font-size:12px;line-height:1.75;margin:0}.page-intro aside{min-width:155px;border-left:1px solid rgba(98,168,255,.25);padding:5px 0 5px 18px;margin-bottom:5px}.page-intro aside small{display:block;font-size:8px;letter-spacing:.16em;color:#72837a;font-weight:850}.page-intro aside b{display:block;font-size:22px;color:var(--lime);letter-spacing:-.03em;margin:7px 0}.page-intro aside span{font-size:8px;color:#667970;letter-spacing:.1em}.legend{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:13px 3px;margin-bottom:25px;color:#8a9a92;font-size:9px}.legend span{display:flex;align-items:center;gap:7px}.dash-dot{width:8px;height:8px;border:1px dashed var(--amber);border-radius:100%;display:inline-block}.origin{display:flex;align-items:center;gap:18px;padding:20px 22px;border:1px solid rgba(98,168,255,.21);background:linear-gradient(110deg,rgba(98,168,255,.07),rgba(18,27,32,.92));border-radius:15px}.origin>i{width:46px;height:46px;display:grid;place-items:center;background:var(--lime);color:#142137;font-weight:950;font-size:21px;border-radius:13px;font-style:normal}.origin small{font-size:7px;letter-spacing:.16em;color:#8eb8e8;font-weight:850}.origin h2{font-size:19px;margin:2px 0}.origin p{font-size:10px;color:#8b9b92;margin:0}.origin>b{margin-left:auto;color:var(--lime);border:1px solid rgba(98,168,255,.25);border-radius:5px;padding:5px 8px;font-size:7px;letter-spacing:.14em}.branch-label{display:flex;align-items:center;gap:14px;color:#60736a;font-size:7px;letter-spacing:.17em;font-weight:900;padding:22px 7px}.branch-label i{height:1px;flex:1;background:linear-gradient(90deg,rgba(98,168,255,.25),transparent)}.track{border:1px solid var(--line);border-radius:17px;background:linear-gradient(150deg,#111b21,#0e151a);padding:22px;margin-bottom:17px;overflow:hidden}.track>header{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-bottom:18px;border-bottom:1px solid var(--line)}.track>header>div{display:flex;align-items:center;gap:14px}.track>header>div>i{width:39px;height:39px;border-radius:11px;display:grid;place-items:center;font-size:21px;background:rgba(98,168,255,.1);color:var(--lime);font-style:normal}.track h2{font-size:17px;margin:2px 0 1px}.track header small{font-size:8px;letter-spacing:.15em;color:#7e9387;font-weight:850}.track header p{font-size:9px;color:#788b81;margin:0}.track-current,.experimental{color:#91b5e3;font-size:7px;letter-spacing:.15em;font-weight:900;border:1px solid rgba(98,168,255,.17);border-radius:5px;padding:7px 8px}.track-current em{font-style:normal;color:var(--lime);margin-left:5px;font-size:10px}.claude-track>header>div>i{background:rgba(133,186,255,.1);color:var(--blue)}.experimental{color:#9bb7df;border-color:rgba(133,186,255,.18)}.linux-track>header>div>i{background:rgba(72,213,238,.1);color:var(--mint)}.mint-current{border-color:rgba(72,213,238,.18)}.mint-current em{color:var(--mint)}.timeline-wrap{overflow-x:auto;padding:27px 4px 5px;scrollbar-color:#42544b #111b20;scrollbar-width:thin}.timeline{display:grid;gap:12px;min-width:1280px;position:relative}.timeline.nine{grid-template-columns:repeat(9,minmax(130px,1fr))}.timeline.seven{grid-template-columns:repeat(7,minmax(145px,1fr));min-width:1080px}.timeline:before{content:"";position:absolute;top:-14px;left:8px;right:8px;height:1px;background:linear-gradient(90deg,rgba(98,168,255,.65),rgba(98,168,255,.1))}.timeline article{position:relative;padding:15px 12px 13px;border:1px solid var(--line);border-radius:10px;background:#121d22;min-height:174px}.timeline article:before{content:"";position:absolute;width:8px;height:8px;top:-19px;left:15px;border-radius:50%;background:#687b70;border:2px solid #111b20;box-shadow:0 0 0 1px #74877a}.timeline article small{display:block;font-size:7px;color:#73867b;letter-spacing:.11em;font-weight:900;margin-bottom:9px}.timeline article>b{font-size:14px;letter-spacing:-.02em;color:#dce7df}.timeline article p{font-size:9px;color:#87978f;line-height:1.6;min-height:65px;margin:8px 0 11px}.timeline article>i{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:4px 5px;font-size:6px;color:#7d9185;letter-spacing:.09em;font-weight:900;font-style:normal}.timeline article.current{border-color:rgba(98,168,255,.36);background:linear-gradient(150deg,rgba(98,168,255,.08),#131d21)}.timeline article.current:before{background:var(--lime);box-shadow:0 0 0 1px var(--lime),0 0 14px rgba(98,168,255,.45)}.timeline article.current>b,.timeline article.current>i{color:var(--lime)}.timeline article.current>i{border-color:rgba(98,168,255,.28)}.track-note{font-size:9px;color:#798980;border-top:1px solid var(--line);padding-top:13px;margin-top:18px;line-height:1.7}.track-note b{color:#c9d7c6}.claude-flow{display:grid;grid-template-columns:1fr 35px 1fr 35px 1fr;align-items:center;gap:8px;padding:21px 0 2px}.claude-flow>div{padding:14px;border:1px solid rgba(133,186,255,.16);background:rgba(133,186,255,.035);border-radius:10px;min-height:126px}.claude-flow small{font-size:7px;letter-spacing:.12em;color:#7e9bc0;font-weight:900}.claude-flow b{display:block;font-size:14px;margin:6px 0}.claude-flow p{font-size:9px;line-height:1.6;color:#87979c;margin:0}.claude-flow>span{text-align:center;color:#6a8ab0}.claude-flow .dashed{border-style:dashed;border-color:rgba(242,196,119,.24)}.claude-flow .dashed small{color:var(--amber)}.future-head{display:flex;align-items:end;justify-content:space-between;margin:59px 0 18px}.future-head h2{font-size:25px}.future-head p{font-size:10px;color:#819189;margin:6px 0 0}.future-head>b{font-size:7px;letter-spacing:.14em;color:var(--amber);border:1px dashed rgba(242,196,119,.3);padding:6px 8px;border-radius:5px}.future-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.future-grid article{position:relative;padding:16px 15px 38px;border:1px dashed rgba(124,150,132,.23);border-radius:12px;background:rgba(17,27,31,.6);min-height:205px}.future-grid article>small{color:var(--amber);font-size:7px;letter-spacing:.11em;font-weight:900}.future-grid h3{font-size:12px;margin:10px 0 7px}.future-grid p{font-size:9px;line-height:1.65;color:#83948c;margin:0}.future-grid article>i{position:absolute;left:15px;bottom:14px;font-style:normal;font-size:6px;letter-spacing:.1em;color:#b39d6d;border:1px dashed rgba(242,196,119,.22);padding:4px 5px;border-radius:4px}.future-grid .relay{border-color:rgba(133,186,255,.28)}.future-grid .relay>small,.future-grid .relay>i{color:var(--blue);border-color:rgba(133,186,255,.22)}.principle{display:flex;gap:17px;padding:22px;border:1px solid rgba(72,213,238,.18);background:linear-gradient(120deg,rgba(72,213,238,.06),rgba(17,27,32,.9));border-radius:15px;margin-top:24px}.principle>b{font-size:37px;line-height:1;color:var(--mint);padding:5px}.principle h3{font-size:16px;margin:4px 0 6px}.principle p{font-size:10px;line-height:1.7;color:#83948b;margin:0}.principle small{color:#7eaedb;font-size:8px;letter-spacing:.18em;font-weight:900}
+/* archive */
+#tab-archive .page-intro aside{border-color:rgba(72,213,238,.25);min-width:145px}#tab-archive .page-intro aside b{font-size:40px;line-height:1;color:var(--mint);margin:0}#tab-archive .page-intro aside small{color:#8bb9e7;margin:7px 0}#tab-archive .page-intro aside span{color:#697d75}.warning{display:flex;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid rgba(242,196,119,.22);background:rgba(242,196,119,.055);margin-bottom:20px}.warning>b{width:23px;height:23px;display:grid;place-items:center;border-radius:7px;background:rgba(242,196,119,.14);color:var(--amber)}.warning strong{font-size:10px;color:#e3c88f}.warning p{font-size:9px;color:#a99d81;margin:4px 0 0;line-height:1.6}.warning code{font-size:8px}.archive-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.search{flex:1;min-width:240px;display:flex;align-items:center;gap:9px;padding:0 12px;height:39px;background:#111a20;border:1px solid var(--line);border-radius:8px;color:#779084}.search>span{font-size:20px}.search input{width:100%;border:0;background:transparent;color:var(--text);outline:0;font-size:10px}.search input::placeholder{color:#5d7068}.filters{display:flex;gap:4px;flex-wrap:wrap}.filters button,.outline{border:1px solid var(--line);background:transparent;color:#83938b;border-radius:6px;padding:7px 9px;font-size:8px;font-weight:800}.filters button.active{color:var(--lime);border-color:rgba(98,168,255,.25);background:rgba(98,168,255,.06)}.filters b{color:inherit;margin-left:4px}.outline{border-color:var(--line2);color:#a8b7ae;white-space:nowrap}.outline:hover{border-color:rgba(98,168,255,.35);color:var(--lime)}.archive-status{display:flex;justify-content:space-between;gap:12px;padding:15px 1px 9px;color:#61756a;font-size:7px;letter-spacing:.12em;font-weight:900}.archive-status span:first-child{color:#93a299}.archive-list{display:grid;gap:7px}.archive-item{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(110px,.5fr) minmax(155px,.75fr) auto;gap:13px;align-items:center;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:#10191e;transition:.18s}.archive-item:hover{border-color:rgba(72,213,238,.24);background:#131e23}.archive-file{display:flex;align-items:center;gap:11px;min-width:0}.file-type{width:33px;height:36px;flex:none;display:grid;place-items:center;background:rgba(72,213,238,.07);border:1px solid rgba(72,213,238,.12);border-radius:7px;color:var(--mint);font-size:10px;font-weight:900}.file-name-wrap{min-width:0}.file-name{display:block;font-size:10px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-meta{font-size:7px;color:#73847c;margin-top:4px;letter-spacing:.04em}.archive-platform{font-size:8px;color:#9dad9f;line-height:1.4}.archive-platform small{display:block;color:#687b72;font-size:7px;margin-top:4px}.archive-hash{font-family:ui-monospace,Consolas,monospace;color:#6f8279;font-size:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.archive-actions{display:flex;gap:5px;justify-content:end}.mini-action{border:1px solid var(--line);border-radius:5px;background:transparent;color:#9aa99f;padding:6px 8px;font-size:7px;letter-spacing:.04em;white-space:nowrap}.mini-action:hover{border-color:rgba(98,168,255,.28);color:var(--lime)}.mini-action:disabled{opacity:.35;cursor:not-allowed}.archive-item.hold-item{border-color:rgba(242,196,119,.2);background:rgba(242,196,119,.035)}.hold-item .file-type{color:var(--amber);background:rgba(242,196,119,.08)}.archive-empty{text-align:center;padding:40px;color:#899b91;border:1px dashed var(--line2);border-radius:12px}.archive-empty b,.archive-empty span{display:block}.archive-empty span{font-size:10px;margin-top:6px}.archive-note{margin-top:15px;padding:13px 15px;background:#10181d;border:1px solid var(--line);border-radius:9px;color:#819189;font-size:9px;line-height:1.7}.archive-note b{color:#c0d0c4}.latest-downloads{margin-top:35px;display:grid;grid-template-columns:.75fr 1.25fr;gap:25px;padding:22px;border:1px solid rgba(98,168,255,.17);border-radius:15px;background:linear-gradient(120deg,rgba(98,168,255,.05),#10191e)}.latest-downloads h2{font-size:22px;margin:5px 0}.latest-downloads p{font-size:9px;color:#899a90}.download-cards{display:grid;grid-template-columns:1fr 1fr;gap:9px}.download-cards a{position:relative;display:grid;gap:4px;padding:13px;background:#111c21;border:1px solid var(--line2);border-radius:10px}.download-cards a:hover{border-color:rgba(98,168,255,.37)}.download-cards a>small{font-size:7px;letter-spacing:.14em;color:var(--lime);font-weight:900}.download-cards a>b{font-size:11px}.download-cards a>span{color:#71847b;font-size:8px}.download-cards a>i{position:absolute;right:13px;top:14px;color:var(--lime);font-style:normal;font-size:17px}.download-cards a:nth-child(2)>small,.download-cards a:nth-child(2)>i{color:var(--mint)}
+/* publish */
+.publish-layout{display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:23px}.publish-main{display:grid;gap:11px}.publish-step{display:grid;grid-template-columns:35px 1fr;gap:15px;padding:21px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(140deg,#121c22,#0f171c)}.publish-step>i{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:rgba(98,168,255,.09);color:var(--lime);font-size:11px;font-weight:900;font-style:normal}.publish-step h2{font-size:16px;margin:5px 0 8px}.publish-step p{font-size:10px;color:#899990;line-height:1.75;margin:7px 0}.repo-tree{display:grid;gap:7px;background:#0a1115;border:1px solid var(--line);border-radius:9px;padding:13px;margin-top:12px}.repo-tree>b{font-size:9px;color:#d7e5dc}.repo-tree pre{font-size:9px;line-height:1.7;color:#8da89a;white-space:pre-wrap;margin:0;font-family:ui-monospace,Consolas,monospace}.repo-tree a{font-size:9px;color:var(--blue)}.publish-step ol{padding-left:17px;color:#8d9c94;font-size:10px;line-height:2}.publish-step ol b{color:#d5e0d8}.publish-aside{display:grid;align-content:start;gap:12px}.publish-aside article{padding:18px;border:1px solid var(--line);border-radius:14px;background:#111a20}.publish-aside article>span{width:32px;height:32px;display:grid;place-items:center;background:rgba(98,168,255,.1);color:var(--lime);border-radius:9px;font-size:19px;margin-bottom:15px}.publish-aside h3{font-size:15px;margin:5px 0 14px}.publish-aside ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.publish-aside li{font-size:9px;color:#94a39a}.publish-aside li.warn{color:var(--amber)}.publish-aside .privacy-aside>span{background:rgba(242,196,119,.1);color:var(--amber)}.privacy-aside p{font-size:9px;line-height:1.7;color:#899990}.privacy-aside a{font-size:8px;color:var(--amber)}.deploy-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:21px 23px;border:1px solid rgba(98,168,255,.18);border-radius:14px;background:linear-gradient(100deg,rgba(98,168,255,.06),rgba(17,26,32,.8));margin-top:22px}.deploy-banner h2{font-size:16px;margin:5px 0}.deploy-banner p{color:#899990;font-size:9px;margin:0}.deploy-banner code{font-size:8px}
+/* footer / modal */
+.site-footer{border-top:1px solid var(--line);padding:21px 0 28px;display:flex;align-items:center;justify-content:space-between;color:#576962;font-size:7px;letter-spacing:.1em;font-weight:800;margin-top:36px}.site-footer>div{display:flex;align-items:center;gap:8px}.site-footer img{width:24px}.site-footer b{font-size:10px;letter-spacing:.12em;color:#bdcbc2}.site-footer span{color:#64756c}.hidden{display:none!important}.modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.68);backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px}.modal{position:relative;width:min(480px,100%);background:#121c22;border:1px solid rgba(98,168,255,.2);border-radius:17px;padding:25px;box-shadow:0 30px 100px rgba(0,0,0,.5)}.close{position:absolute;right:16px;top:13px;background:transparent;color:#879990;border:0;font-size:24px}.modal>small{color:#8da58e;font-size:8px;letter-spacing:.16em;font-weight:900}.modal h2{font-size:23px;margin:6px 0}.modal>p{font-size:10px;color:#879990;line-height:1.7}.modal label{display:grid;gap:7px;color:#83968b;font-size:8px;letter-spacing:.13em;font-weight:900;margin-top:17px}.modal input{height:40px;border:1px solid var(--line2);background:#0b1216;color:var(--text);border-radius:7px;padding:0 11px;outline:0;font-size:10px;letter-spacing:0}.modal input:focus{border-color:rgba(98,168,255,.5)}.modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:22px}.error{font-size:9px;color:var(--red);margin-top:10px}.modal-hint{display:block;margin-top:18px;font-size:8px;color:#6b7b74;line-height:1.6}.toast{position:fixed;bottom:22px;right:24px;z-index:80;opacity:0;transform:translateY(10px);pointer-events:none;background:var(--lime);color:#071321;border-radius:8px;padding:10px 14px;font-size:10px;font-weight:900;box-shadow:0 10px 40px rgba(0,0,0,.4);transition:.22s}.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:1300px){.main{padding:0 30px}.topbar{margin:0 -30px;padding:0 30px}.hero-copy{padding-left:31px}.features{grid-template-columns:repeat(2,1fr)}.future-grid{grid-template-columns:repeat(3,1fr)}.archive-item{grid-template-columns:minmax(0,1.2fr) minmax(105px,.55fr) minmax(130px,.7fr) auto}}
+@media(max-width:950px){.sidebar{width:220px}.main{margin-left:220px;padding:0 22px}.topbar{margin:0 -22px;padding:0 22px}.hero{grid-template-columns:1fr}.hero-copy{padding:35px 30px 5px}.hero-art{min-height:330px}.core,.orbit{left:50%}.stats{grid-template-columns:repeat(2,1fr)}.publish-layout{grid-template-columns:1fr}.publish-aside{grid-template-columns:1fr 1fr}.latest-downloads{grid-template-columns:1fr}.security-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.sidebar{width:auto;height:auto;inset:0 0 auto;padding:10px 15px 11px;display:flex;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--line);background:rgba(9,14,18,.96);backdrop-filter:blur(20px)}.brand{padding:0;gap:8px}.brand img{width:34px;height:34px}.brand b{font-size:13px}.brand small{font-size:7px;margin-top:5px}.side-label,.side-rule,.mini-release,.side-spacer,.side-note,.side-foot{display:none}.side-nav{margin-left:auto;display:flex;gap:3px}.nav-item{padding:8px 9px;gap:5px;font-size:0}.nav-item i{font-size:16px}.nav-item kbd{display:none}.main{margin:0;padding:62px 15px 0}.topbar{height:43px;position:relative;margin:0 -15px;padding:0 15px}.top-right{gap:7px}.verified{font-size:7px;padding:6px 8px}.gear{width:30px;height:30px}.tab{padding-top:22px}.hero{border-radius:17px;min-height:auto}.hero-copy{padding:28px 20px 0}.hero h1{font-size:39px;margin:20px 0 14px}.lead{font-size:11px}.hero-actions{gap:14px}.primary{font-size:9px;padding:11px 12px;gap:9px}.quiet{font-size:9px}.hero-meta{gap:10px;flex-wrap:wrap;font-size:8px;margin-top:22px}.hero-art{min-height:280px}.o1{width:175px;height:175px}.o2{width:250px;height:250px}.o3{width:320px;height:320px}.core{width:105px;height:105px}.telegram{top:11%;left:52%}.pc{left:4%;bottom:11%}.pairing{right:1%;bottom:8%}.art-caption{left:37%;font-size:6px}.stats{gap:7px;margin-bottom:42px}.stats article{min-height:97px;padding:13px}.stats b{font-size:24px}.stats small{font-size:7px}.section-head{display:block;margin:39px 0 15px}.section-head h2,.future-head h2{font-size:23px}.section-head>p{font-size:10px;margin-top:8px}.features{gap:8px}.features article{min-height:222px;padding:14px}.features h3{font-size:13px}.features p{font-size:9px}.features footer{left:14px;right:14px;font-size:6px}.compact{display:flex;align-items:end;flex-wrap:wrap}.segments{margin-top:14px}.guide{padding:16px}.steps{grid-template-columns:1fr}.steps li{padding:9px 0}.command-head,.command{grid-template-columns:130px 1fr 65px;gap:7px;padding:10px}.command{font-size:8px}.command code{font-size:8px}.command i{font-size:6px}.command-foot{font-size:8px}.security-grid article{grid-template-columns:21px 1fr}.security-grid article>small{grid-column:2;justify-self:start}.agreement{grid-template-columns:1fr;padding:18px;gap:10px;margin-top:42px}.agreement-columns{grid-template-columns:1fr;gap:6px}.page-intro{display:block;padding:9px 0 22px}.page-intro h1{font-size:39px}.page-intro aside{display:inline-block;margin-top:20px}.origin{align-items:flex-start;padding:15px;gap:12px}.origin>i{width:37px;height:37px}.origin h2{font-size:15px}.origin p{font-size:9px}.origin>b{font-size:6px;padding:4px 5px}.track{padding:14px;margin-bottom:12px}.track>header{align-items:flex-start}.track>header>div{gap:9px}.track>header>div>i{width:33px;height:33px}.track h2{font-size:14px}.track header p{font-size:8px}.track-current,.experimental{font-size:6px;padding:5px}.claude-flow{grid-template-columns:1fr;gap:7px}.claude-flow>span{transform:rotate(90deg)}.claude-flow>div{min-height:0}.future-head h2{font-size:23px}.future-grid{grid-template-columns:1fr 1fr;gap:7px}.future-grid article{min-height:200px;padding:12px 12px 38px}.future-grid h3{font-size:11px}.future-grid p{font-size:8px}.future-grid article>i{left:12px;font-size:5px}.principle{padding:15px;gap:10px}.principle h3{font-size:13px}.principle p{font-size:9px}.archive-toolbar{align-items:stretch}.search{flex-basis:100%}.filters{flex:1}.outline{white-space:nowrap}.archive-status{font-size:6px;flex-wrap:wrap}.archive-item{grid-template-columns:1fr auto;gap:8px;padding:11px}.archive-file{grid-column:1}.archive-platform{grid-column:1;font-size:7px;padding-left:44px}.archive-hash{grid-column:1;padding-left:44px}.archive-actions{grid-column:2;grid-row:1 / span 3;align-self:center;flex-direction:column}.mini-action{font-size:6px;padding:6px}.download-cards{grid-template-columns:1fr}.latest-downloads{padding:16px}.publish-step{padding:15px;grid-template-columns:27px 1fr;gap:10px}.publish-step h2{font-size:14px}.publish-step p{font-size:9px}.publish-aside{grid-template-columns:1fr}.deploy-banner{display:block;padding:17px}.deploy-banner .primary{margin-top:15px}.site-footer{gap:10px;flex-wrap:wrap}.site-footer>span{font-size:6px}.modal{padding:20px}.toast{right:15px;bottom:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* engineering report library */
+.report-library{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.report-library a{display:grid;gap:8px;align-content:start;min-height:130px;padding:16px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#131e24,#10171c);transition:border-color .2s,transform .2s}.report-library a:hover{border-color:rgba(133,186,255,.35);transform:translateY(-2px)}.report-library small{color:var(--blue);font-size:7px;letter-spacing:.15em;font-weight:900}.report-library b{font-size:11px;color:#dce8e1}.report-library span{font-size:9px;line-height:1.55;color:#819189}
+@media(max-width:950px){.report-library{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.report-library{grid-template-columns:1fr 1fr;gap:7px}.report-library a{padding:12px;min-height:130px}.report-library b{font-size:10px}.report-library span{font-size:8px}}
+
+  
+
+/* Public repository link: fixed destination, no visitor-side configuration. */
+.repo-top-link{display:inline-flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid rgba(98,168,255,.25);border-radius:8px;background:rgba(98,168,255,.08);color:#9bc6ff;font-size:9px;font-weight:850;letter-spacing:.04em;transition:.18s}.repo-top-link:hover{border-color:rgba(72,213,238,.5);background:rgba(72,213,238,.09);color:#b4edff}.repo-top-link b{font-size:13px}
+.archive-note a{color:#8fc4ff;font-weight:800}.archive-note a:hover{color:#b9e8ff}
+@media(max-width:720px){.repo-top-link{font-size:7px;padding:6px 8px;gap:5px}.top-right{gap:6px}}
+</style>
+  <script>
+window.NEXUSPC_DATA = {
+  "snapshot": "2026-11-30",
+  "current": {
+    "windows": {
+      "version": "1.6.1",
+      "label": "Windows · ZCode",
+      "status": "Source pre-release",
+      "sha256": "27b2e467c6e9de05d363e95717cfbb1a3266ab504ca46a9b9e16f513dffba5be",
+      "path": "archive/windows/releases/1.6.1/NexusPC_Windows_1.6.1_Source.zip"
+    },
+    "linux": {
+      "version": "0.5.0 Beta",
+      "label": "Linux",
+      "status": "Beta · Source",
+      "sha256": "e59500b8c48ea74b6358195ff7eafe47cd09f3ebe71d40f91fbc7bd2d4331db4",
+      "path": "archive/linux/releases/0.5.0/NexusPC_Linux_0.5.0_Beta_Source.zip"
+    }
+  },
+  "archive": [
+    {
+      "name": "NexusPC_Project.zip",
+      "family": "original",
+      "platform": "Windows / Original",
+      "bytes": 42556,
+      "entries": 24,
+      "sha256": "cce8252c189f80fce353cc524c804d77b843a96a948ec2ceb2c416432a851735",
+      "crc": "PASS",
+      "copies": 3,
+      "copyNames": [
+        "NexusPC_Project(1).zip",
+        "NexusPC_Project(2).zip",
+        "NexusPC_Project.zip"
+      ],
+      "repoPath": "website/archive/windows/original/NexusPC_Project.zip",
+      "localPath": "archive/windows/original/NexusPC_Project.zip",
+      "included": true,
+      "createdAt": "2026-11-28T17:26:06+00:00"
+    },
+    {
+      "name": "NexusPC_Project_v1.1_source.zip",
+      "family": "original",
+      "platform": "Windows / Original",
+      "bytes": 106257,
+      "entries": 31,
+      "sha256": "ff0a2f5851d5cb84506ae087c479f095068cf5810ccc89b821b003d6beddc4db",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Project_v1.1_source.zip"
+      ],
+      "repoPath": "website/archive/windows/original/NexusPC_Project_v1.1_source.zip",
+      "localPath": "archive/windows/original/NexusPC_Project_v1.1_source.zip",
+      "included": true,
+      "createdAt": "2026-11-28T22:53:44+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_GUI_updated.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 114557,
+      "entries": 41,
+      "sha256": "3d10725f91c42e98ff8575cfbc2fe17dbd3dca2b6937f6fdf9686ff294707f41",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Claude_GUI_updated.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_GUI_updated.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_GUI_updated.zip",
+      "included": true,
+      "createdAt": "2026-11-28T23:32:22+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_fixed_sources.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 567850,
+      "entries": 64,
+      "sha256": "ec266fe6e3f1fe05d956f20952d9bd677fac3d63c43cbe57f567ee3285b23d13",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_ZCode_fixed_sources.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_fixed_sources.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_fixed_sources.zip",
+      "included": true,
+      "createdAt": "2026-11-28T23:32:24+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_v1.2_reviewed.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 119976,
+      "entries": 37,
+      "sha256": "55d23d747763973598850534dcbf4ed79d68b71b63686ab5d144b46aaeabcfed",
+      "crc": "PASS",
+      "copies": 2,
+      "copyNames": [
+        "NexusPC_Claude_v1.2_reviewed(1).zip",
+        "NexusPC_Claude_v1.2_reviewed.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_v1.2_reviewed.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_v1.2_reviewed.zip",
+      "included": true,
+      "createdAt": "2026-11-29T00:06:29+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_v1.2_reviewed.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 118814,
+      "entries": 50,
+      "sha256": "de753f778fc95c5486322aef2d9e27ea423ddb951f8d6e1ad6474a1d2da7beac",
+      "crc": "PASS",
+      "copies": 2,
+      "copyNames": [
+        "NexusPC_ZCode_v1.2_reviewed(1).zip",
+        "NexusPC_ZCode_v1.2_reviewed.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_v1.2_reviewed.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_v1.2_reviewed.zip",
+      "included": true,
+      "createdAt": "2026-11-29T00:06:31+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_GitHub.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 123045,
+      "entries": 43,
+      "sha256": "03cb2d972e8c278f53516766f7789aec85e831f5a3748205cdff52f7027bb1fa",
+      "crc": "PASS",
+      "copies": 2,
+      "copyNames": [
+        "NexusPC_Claude_GitHub(1).zip",
+        "NexusPC_Claude_GitHub.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_GitHub.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_GitHub.zip",
+      "included": true,
+      "createdAt": "2026-11-29T00:51:52+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_GitHub.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 135378,
+      "entries": 60,
+      "sha256": "c0911c4478f8de925260f4daa1c2b116564e6d62f3f68b3ce1a9fe1c93d33da5",
+      "crc": "PASS",
+      "copies": 2,
+      "copyNames": [
+        "NexusPC_ZCode_GitHub(1).zip",
+        "NexusPC_ZCode_GitHub.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_GitHub.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_GitHub.zip",
+      "included": true,
+      "createdAt": "2026-11-29T00:51:55+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_Audited_1.1.1.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 127450,
+      "entries": 43,
+      "sha256": "bb73fa5a8d76b148901fed3c0a0d37f67457fce90a880dbd8b3e56a163b36721",
+      "crc": "PASS",
+      "copies": 2,
+      "copyNames": [
+        "NexusPC_Claude_Audited_1.1.1(1).zip",
+        "NexusPC_Claude_Audited_1.1.1.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_Audited_1.1.1.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_Audited_1.1.1.zip",
+      "included": true,
+      "createdAt": "2026-11-29T01:36:40+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_Audited_1.2.1.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 144862,
+      "entries": 60,
+      "sha256": "6db09a1f993dcf745261144e0641a0b171ad78afcfe438248226fbdadea13afd",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_ZCode_Audited_1.2.1.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_Audited_1.2.1.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_Audited_1.2.1.zip",
+      "included": true,
+      "createdAt": "2026-11-29T01:36:43+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_MultiBuild_1.1.1.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 135577,
+      "entries": 52,
+      "sha256": "6392deb6a2c491564aec72c788010c7523ef6550e9da3efd6e0d50f270bbbf81",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Claude_MultiBuild_1.1.1.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.1.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.1.zip",
+      "included": true,
+      "createdAt": "2026-11-29T10:42:59+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_MultiBuild_1.1.2.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 134870,
+      "entries": 45,
+      "sha256": "bc7e81e0cc5793af76607bdd8b4a04df64d35b4f121b1d828d36e8fdbee63347",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Claude_MultiBuild_1.1.2.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.2.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.2.zip",
+      "included": true,
+      "createdAt": "2026-11-29T11:02:53+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_MultiBuild_1.2.2.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 151489,
+      "entries": 62,
+      "sha256": "0b6b55be430c895ebd1a1a3ea86b350e503df3fdfcfa3ef431d8722cfee737b1",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_ZCode_MultiBuild_1.2.2.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.2.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.2.zip",
+      "included": true,
+      "createdAt": "2026-11-29T11:02:55+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_MultiBuild_1.1.3.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 135546,
+      "entries": 45,
+      "sha256": "626760592125e6df41240ac8c28117e21a55846148a90696cb8351813dfb8388",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Claude_MultiBuild_1.1.3.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.3.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.3.zip",
+      "included": true,
+      "createdAt": "2026-11-29T11:08:42+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_MultiBuild_1.2.3.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 152161,
+      "entries": 62,
+      "sha256": "7698093ee0471ffb61dc3d4baf9ff969a356052ca4e1c11d4c77e8e1a7204f30",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_ZCode_MultiBuild_1.2.3.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.3.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.3.zip",
+      "included": true,
+      "createdAt": "2026-11-29T11:08:44+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_MultiBuild_1.1.4.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 135765,
+      "entries": 45,
+      "sha256": "417a949f5606d55c3bb62bc9ff7d94ebaf5a97a98649bae4c6e38dfe68f1111f",
+      "crc": "PASS",
+      "copies": 2,
+      "copyNames": [
+        "NexusPC_Claude_MultiBuild_1.1.4(1).zip",
+        "NexusPC_Claude_MultiBuild_1.1.4.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.4.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.4.zip",
+      "included": true,
+      "createdAt": "2026-11-29T11:15:55+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_MultiBuild_1.2.4.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 152563,
+      "entries": 62,
+      "sha256": "654cee44209b1f5d6c6782a6f6ac62989ab7409bd1f4d669dea99704e861c70d",
+      "crc": "PASS",
+      "copies": 2,
+      "copyNames": [
+        "NexusPC_ZCode_MultiBuild_1.2.4(1).zip",
+        "NexusPC_ZCode_MultiBuild_1.2.4.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.4.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.4.zip",
+      "included": true,
+      "createdAt": "2026-11-29T11:15:57+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_MultiBuild_1.1.5.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 136788,
+      "entries": 47,
+      "sha256": "db494d2bba16bba8aa3cb642977f6e096b942299bd3b2dcedf28a97f7293658e",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Claude_MultiBuild_1.1.5.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.5.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.5.zip",
+      "included": true,
+      "createdAt": "2026-11-29T11:19:12+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_MultiBuild_1.1.6.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 137807,
+      "entries": 47,
+      "sha256": "f38c9b155ef7e2b66c2e0cea3ee929da4b7fbaa00ba09c13898d535dfa1260e1",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Claude_MultiBuild_1.1.6.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.6.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.6.zip",
+      "included": true,
+      "createdAt": "2026-11-29T11:51:09+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_MultiBuild_1.2.5.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 155681,
+      "entries": 63,
+      "sha256": "e284b0b68d738365885ab79063a20f5468b4f3240c0dc6fc82ba2941710ce8b1",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_ZCode_MultiBuild_1.2.5.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.5.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.5.zip",
+      "included": true,
+      "createdAt": "2026-11-29T11:51:11+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_MultiBuild_1.1.6_Hotfix1.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 140291,
+      "entries": 48,
+      "sha256": "7e082fc7a2eafaf8a9d50a7c63e3c46400cf2e0c58db42a284972e480278f16d",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Claude_MultiBuild_1.1.6_Hotfix1.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.6_Hotfix1.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.6_Hotfix1.zip",
+      "included": true,
+      "createdAt": "2026-11-29T12:14:12+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_MultiBuild_1.2.5_Hotfix1.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 157571,
+      "entries": 64,
+      "sha256": "ee9df79d1c23b0c509bd427f9d9f37dffc80d30bb09be40778a46afdc505ee18",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_ZCode_MultiBuild_1.2.5_Hotfix1.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.5_Hotfix1.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.5_Hotfix1.zip",
+      "included": true,
+      "createdAt": "2026-11-29T12:14:14+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_MultiBuild_1.1.7_Fixed.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 146865,
+      "entries": 57,
+      "sha256": "be6657b4a259ea5e07fcbea2011da09ff02a3bba7a1dd6fcf189b3cd78d69dc8",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Claude_MultiBuild_1.1.7_Fixed.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.7_Fixed.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.7_Fixed.zip",
+      "included": true,
+      "createdAt": "2026-11-29T13:46:13+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_MultiBuild_1.2.6_Fixed.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 169524,
+      "entries": 77,
+      "sha256": "a14254dc4b8dabd9ee6ee7ad316e23cd3b8ea944461ef9bd070ecc9f00ad9919",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_ZCode_MultiBuild_1.2.6_Fixed.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.6_Fixed.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.6_Fixed.zip",
+      "included": true,
+      "createdAt": "2026-11-29T13:46:15+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_MultiBuild_1.1.8_UIFix.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 144821,
+      "entries": 49,
+      "sha256": "54dd64bbf704bca30f21b52dfe0ba572113657ad5b708a6631cd2cbaf2a187ec",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Claude_MultiBuild_1.1.8_UIFix.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.8_UIFix.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_MultiBuild_1.1.8_UIFix.zip",
+      "included": true,
+      "createdAt": "2026-11-29T14:30:14+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_MultiBuild_1.2.7_AuditFix.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 164432,
+      "entries": 65,
+      "sha256": "651159350593a0d5f83bf6d50ac79e94f9cc5aa06e0d98f1c622e20784bc58b9",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_ZCode_MultiBuild_1.2.7_AuditFix.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.7_AuditFix.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.7_AuditFix.zip",
+      "included": true,
+      "createdAt": "2026-11-29T14:30:16+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_MultiBuild_1.2.8_DashboardRefresh.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 172585,
+      "entries": 77,
+      "sha256": "866e9fdaaf55fd3ebdb055a6b63b2b3da24220220afec904a5049549d2b6c57e",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_ZCode_MultiBuild_1.2.8_DashboardRefresh.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.8_DashboardRefresh.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_MultiBuild_1.2.8_DashboardRefresh.zip",
+      "included": true,
+      "createdAt": "2026-11-29T14:47:23+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_1.2.0_ImbaUI.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 147666,
+      "entries": 50,
+      "sha256": "397174e00284676b0dcc9e5de29e823fe38aaacc793fd3ce3637a719ec4cfddd",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Claude_1.2.0_ImbaUI.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_1.2.0_ImbaUI.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_1.2.0_ImbaUI.zip",
+      "included": true,
+      "createdAt": "2026-11-29T15:07:31+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_1.2.9_ImbaDashboard.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 166747,
+      "entries": 65,
+      "sha256": "d097ef8f2da1a05abe4ff5c0a041d0c55af7a4f44a1dbc38cc763d15eebe25e0",
+      "crc": "PASS",
+      "copies": 2,
+      "copyNames": [
+        "NexusPC_ZCode_1.2.9_ImbaDashboard(1).zip",
+        "NexusPC_ZCode_1.2.9_ImbaDashboard.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_1.2.9_ImbaDashboard.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_1.2.9_ImbaDashboard.zip",
+      "included": true,
+      "createdAt": "2026-11-29T15:07:32+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_1.3.0_Themes_Settings_Animations.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 170767,
+      "entries": 65,
+      "sha256": "167cd19446594889b54a465afd84277628e7680d83395da894af4403495e05f2",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_ZCode_1.3.0_Themes_Settings_Animations.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_1.3.0_Themes_Settings_Animations.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_1.3.0_Themes_Settings_Animations.zip",
+      "included": true,
+      "createdAt": "2026-11-29T15:46:09+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_1.4.0_Device_Diagnostics_Alerts.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 184349,
+      "entries": 78,
+      "sha256": "b14931439f1087554c345ed7470a7ef6bde55b229ff3a5ffb4069bc6d3031196",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_ZCode_1.4.0_Device_Diagnostics_Alerts.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_ZCode_1.4.0_Device_Diagnostics_Alerts.zip",
+      "localPath": "archive/windows/zcode/NexusPC_ZCode_1.4.0_Device_Diagnostics_Alerts.zip",
+      "included": true,
+      "createdAt": "2026-11-29T16:26:50+00:00"
+    },
+    {
+      "name": "NexusPC_ZCode_Linux_Alpha_0.1.0_Source.zip",
+      "family": "linux",
+      "platform": "Linux",
+      "bytes": 207925,
+      "entries": 86,
+      "sha256": "1be1adc959ec68e3daa48d2e35343ffb4231d46e6874d737aab4a3144b54838b",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_ZCode_Linux_Alpha_0.1.0_Source.zip"
+      ],
+      "repoPath": "website/archive/linux/history/NexusPC_ZCode_Linux_Alpha_0.1.0_Source.zip",
+      "localPath": "archive/linux/history/NexusPC_ZCode_Linux_Alpha_0.1.0_Source.zip",
+      "included": true,
+      "createdAt": "2026-11-29T17:29:18+00:00"
+    },
+    {
+      "name": "NexusPC_Linux_0.1.0_Alpha_x86_64_Debian13.zip",
+      "family": "linux",
+      "platform": "Linux",
+      "bytes": 120450,
+      "entries": 3,
+      "sha256": "1b704f838e562512d903b3a668048ff9a1027f2aff85a3dfe8263fb332efd6bd",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Linux_0.1.0_Alpha_x86_64_Debian13.zip"
+      ],
+      "repoPath": "website/archive/linux/history/NexusPC_Linux_0.1.0_Alpha_x86_64_Debian13.zip",
+      "localPath": "archive/linux/history/NexusPC_Linux_0.1.0_Alpha_x86_64_Debian13.zip",
+      "included": true,
+      "createdAt": "2026-11-29T17:29:20+00:00"
+    },
+    {
+      "name": "NexusPC_Linux_0.2.0_Alpha_Source.zip",
+      "family": "linux",
+      "platform": "Linux",
+      "bytes": 230340,
+      "entries": 115,
+      "sha256": "14e5f74ac7a29542a09276415f10bec276cfa8b225aab650bb49dfe432ecde44",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Linux_0.2.0_Alpha_Source.zip"
+      ],
+      "repoPath": "website/archive/linux/history/NexusPC_Linux_0.2.0_Alpha_Source.zip",
+      "localPath": "archive/linux/history/NexusPC_Linux_0.2.0_Alpha_Source.zip",
+      "included": true,
+      "createdAt": "2026-11-29T17:42:19+00:00"
+    },
+    {
+      "name": "NexusPC_Windows_1.5.0_Source.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 191577,
+      "entries": 79,
+      "sha256": "a07a77b57ee22b64ae8f7713e4b4e449fcaeb0adf7e819fd3045c8602782d14d",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Windows_1.5.0_Source.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_Windows_1.5.0_Source.zip",
+      "localPath": "archive/windows/zcode/NexusPC_Windows_1.5.0_Source.zip",
+      "included": true,
+      "createdAt": "2026-11-29T18:59:52+00:00"
+    },
+    {
+      "name": "NexusPC_Linux_0.3.0_Beta_Source.zip",
+      "family": "linux",
+      "platform": "Linux",
+      "bytes": 61892,
+      "entries": 47,
+      "sha256": "41c6a036933e760a83ca04b41bba2633422a72e1fa317e900075e4fb38ab61b6",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Linux_0.3.0_Beta_Source.zip"
+      ],
+      "repoPath": "website/archive/linux/history/NexusPC_Linux_0.3.0_Beta_Source.zip",
+      "localPath": "archive/linux/history/NexusPC_Linux_0.3.0_Beta_Source.zip",
+      "included": true,
+      "createdAt": "2026-11-29T18:59:54+00:00"
+    },
+    {
+      "name": "NexusPC_Windows_1.5.5_Source.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 191164,
+      "entries": 69,
+      "sha256": "1f2e74c9b6d0f48cc1ac872e49df7f727e61885242f875544b5b947dcbb8d739",
+      "crc": "PASS",
+      "copies": 4,
+      "copyNames": [
+        "NexusPC_Windows_1.5.5_Source(1).zip",
+        "NexusPC_Windows_1.5.5_Source(2).zip",
+        "NexusPC_Windows_1.5.5_Source(3).zip",
+        "NexusPC_Windows_1.5.5_Source.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_Windows_1.5.5_Source.zip",
+      "localPath": "archive/windows/zcode/NexusPC_Windows_1.5.5_Source.zip",
+      "included": true,
+      "createdAt": "2026-11-29T20:08:04+00:00"
+    },
+    {
+      "name": "NexusPC_Linux_0.3.1_Beta_Source.zip",
+      "family": "linux",
+      "platform": "Linux",
+      "bytes": 65881,
+      "entries": 35,
+      "sha256": "d2149590bdf7848304925151e41d37eb27c54f99d244376f18590315de24f531",
+      "crc": "PASS",
+      "copies": 3,
+      "copyNames": [
+        "NexusPC_Linux_0.3.1_Beta_Source(1).zip",
+        "NexusPC_Linux_0.3.1_Beta_Source(2).zip",
+        "NexusPC_Linux_0.3.1_Beta_Source.zip"
+      ],
+      "repoPath": "website/archive/linux/history/NexusPC_Linux_0.3.1_Beta_Source.zip",
+      "localPath": "archive/linux/history/NexusPC_Linux_0.3.1_Beta_Source.zip",
+      "included": true,
+      "createdAt": "2026-11-29T20:08:06+00:00"
+    },
+    {
+      "name": "NexusPC_Windows_1.6.0_Source.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 201245,
+      "entries": 86,
+      "sha256": "56822ce37b1d50f2950a9c346af00c1282b1dfeef7b059d52cb3a5937f426978",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Windows_1.6.0_Source.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_Windows_1.6.0_Source.zip",
+      "localPath": "archive/windows/zcode/NexusPC_Windows_1.6.0_Source.zip",
+      "included": true,
+      "createdAt": "2026-11-29T20:40:48+00:00"
+    },
+    {
+      "name": "NexusPC_Linux_0.4.0_Beta_Source.zip",
+      "family": "linux",
+      "platform": "Linux",
+      "bytes": 75330,
+      "entries": 53,
+      "sha256": "dd18399abd401e498326519395c960bbcc1c8e95c34ceaae75d4b53f602119bb",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Linux_0.4.0_Beta_Source.zip"
+      ],
+      "repoPath": "website/archive/linux/history/NexusPC_Linux_0.4.0_Beta_Source.zip",
+      "localPath": "archive/linux/history/NexusPC_Linux_0.4.0_Beta_Source.zip",
+      "included": true,
+      "createdAt": "2026-11-29T20:40:50+00:00"
+    },
+    {
+      "name": "NexusPC_Windows_1.6.0_Source_RECHECK1.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 202164,
+      "entries": 86,
+      "sha256": "df15b3a6ff9fd24d2413d6929bb796263e35e46f793a362477938f33d6e8d86f",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Windows_1.6.0_Source_RECHECK1.zip"
+      ],
+      "repoPath": "website/archive/windows/zcode/NexusPC_Windows_1.6.0_Source_RECHECK1.zip",
+      "localPath": "archive/windows/zcode/NexusPC_Windows_1.6.0_Source_RECHECK1.zip",
+      "included": true,
+      "createdAt": "2026-11-29T20:57:30+00:00"
+    },
+    {
+      "name": "NexusPC_Linux_0.4.0_Beta_Source_RECHECK1.zip",
+      "family": "linux",
+      "platform": "Linux",
+      "bytes": 78432,
+      "entries": 53,
+      "sha256": "c72062a2de232e721dbdb949b7fb8f784d9133be60de1585bf3c1b0a01d03b30",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Linux_0.4.0_Beta_Source_RECHECK1.zip"
+      ],
+      "repoPath": "website/archive/linux/history/NexusPC_Linux_0.4.0_Beta_Source_RECHECK1.zip",
+      "localPath": "archive/linux/history/NexusPC_Linux_0.4.0_Beta_Source_RECHECK1.zip",
+      "included": true,
+      "createdAt": "2026-11-29T20:57:33+00:00"
+    },
+    {
+      "name": "NexusPC_Windows_1.6.1_Source.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 204423,
+      "entries": 87,
+      "sha256": "27b2e467c6e9de05d363e95717cfbb1a3266ab504ca46a9b9e16f513dffba5be",
+      "crc": "PASS",
+      "copies": 3,
+      "copyNames": [
+        "NexusPC_Windows_1.6.1_Source.zip",
+        "NexusPC_Windows_1.6.1_Source(1).zip",
+        "NexusPC_Windows_1.6.1_Source(2).zip"
+      ],
+      "repoPath": "website/archive/windows/releases/1.6.1/NexusPC_Windows_1.6.1_Source.zip",
+      "localPath": "archive/windows/releases/1.6.1/NexusPC_Windows_1.6.1_Source.zip",
+      "included": true,
+      "createdAt": "2026-11-29T21:31:57+00:00"
+    },
+    {
+      "name": "NexusPC_Linux_0.4.2_Beta_Source.zip",
+      "family": "linux",
+      "platform": "Linux",
+      "bytes": 80353,
+      "entries": 54,
+      "sha256": "d3a037be79058477411a2761f1ff17c9a8a751883e3c9a8fba2b5c3f762f62de",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Linux_0.4.2_Beta_Source.zip"
+      ],
+      "repoPath": "website/archive/linux/history/NexusPC_Linux_0.4.2_Beta_Source.zip",
+      "localPath": "archive/linux/history/NexusPC_Linux_0.4.2_Beta_Source.zip",
+      "included": true,
+      "createdAt": "2026-11-29T21:34:32+00:00"
+    },
+    {
+      "name": "NexusPC_Linux_0.4.2_Beta_Hotfix1_Source.zip",
+      "family": "linux",
+      "platform": "Linux",
+      "bytes": 77749,
+      "entries": 39,
+      "sha256": "2ef01ae16083c4545a5a6672f8a239ceb57440a3c72680f296d83978dc79c98f",
+      "crc": "PASS",
+      "copies": 3,
+      "copyNames": [
+        "NexusPC_Linux_0.4.2_Beta_Hotfix1_Source.zip",
+        "NexusPC_Linux_0.4.2_Beta_Hotfix1_Source(1).zip",
+        "NexusPC_Linux_0.4.2_Beta_Hotfix1_Source(2).zip"
+      ],
+      "repoPath": "website/archive/linux/history/NexusPC_Linux_0.4.2_Beta_Hotfix1_Source.zip",
+      "localPath": "archive/linux/history/NexusPC_Linux_0.4.2_Beta_Hotfix1_Source.zip",
+      "included": true,
+      "createdAt": "2026-11-29T21:39:46+00:00"
+    },
+    {
+      "name": "NexusPC_Linux_0.5.0_Beta_Source.zip",
+      "family": "linux",
+      "platform": "Linux",
+      "bytes": 92411,
+      "entries": 58,
+      "sha256": "e59500b8c48ea74b6358195ff7eafe47cd09f3ebe71d40f91fbc7bd2d4331db4",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Linux_0.5.0_Beta_Source.zip"
+      ],
+      "repoPath": "website/archive/linux/releases/0.5.0/NexusPC_Linux_0.5.0_Beta_Source.zip",
+      "localPath": "archive/linux/releases/0.5.0/NexusPC_Linux_0.5.0_Beta_Source.zip",
+      "included": true,
+      "createdAt": "2026-11-29T22:13:11+00:00"
+    },
+    {
+      "name": "NexusPC_Claude_MultiBuild_1_2_0_GUIRedesign.zip",
+      "family": "claude",
+      "platform": "Windows / Claude",
+      "bytes": 171663,
+      "entries": 59,
+      "sha256": "77f7bcdfc89b47b8cb2132b78918dc3209e76961c2f139c75cdb38db88666208",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Claude_MultiBuild_1_2_0_GUIRedesign.zip"
+      ],
+      "repoPath": "website/archive/windows/claude/NexusPC_Claude_MultiBuild_1_2_0_GUIRedesign.zip",
+      "localPath": "archive/windows/claude/NexusPC_Claude_MultiBuild_1_2_0_GUIRedesign.zip",
+      "included": true,
+      "createdAt": "2026-11-29T23:01:30+00:00"
+    }
+  ],
+  "github": {
+    "repoRoot": "https://github.com/DLAutyba/NexusPC",
+    "branch": "main"
+  }
+};
+</script>
+</head>
+<body>
+<div class="noise" aria-hidden="true"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#docs" aria-label="NexusPC Project Hub home">
+      <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2218%22%20fill%3D%22%23101a22%22%20stroke%3D%22%23344e68%22%2F%3E%3Cpath%20d%3D%22M17%2044V20h6l18%2016V20h6v24h-6L23%2028v16h-6Z%22%20fill%3D%22%2362a8ff%22%2F%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2215%22%20r%3D%224%22%20fill%3D%22%2348d5ee%22%2F%3E%3C%2Fsvg%3E" alt="">
+      <span><b>NEXUS<span>PC</span></b><small>PROJECT HUB / 2026</small></span>
+    </a>
+    <div class="side-label">PROJECT WORKSPACE</div>
+    <nav class="side-nav" aria-label="Основная навигация">
+      <button class="nav-item active" data-tab="docs"><i>⌂</i> Документация <kbd>01</kbd></button>
+      <button class="nav-item" data-tab="roadmap"><i>⌁</i> История и roadmap <kbd>02</kbd></button>
+      <button class="nav-item" data-tab="archive"><i>▤</i> Архивы и релизы <kbd>03</kbd></button>
+    </nav>
+    <div class="side-rule"></div>
+    <div class="side-label">LATEST SOURCE BUILDS</div>
+    <button class="mini-release" data-tab="archive"><span><b>Windows 1.6.1</b><small>ZCode · source pre-release</small></span><em>↗</em></button>
+    <button class="mini-release" data-tab="archive"><span><b>Linux 0.5.0 Beta</b><small>CLI + Qt6 source</small></span><em>↗</em></button>
+    <div class="side-spacer"></div>
+    <div class="side-note"><div><i class="live-dot"></i> PROJECT SNAPSHOT</div><b>30 NOV 2026</b><p>История восстановлена по найденным ZIP, CHANGELOG и отчётам проверки.</p></div>
+    <div class="side-foot"><span>PUBLIC REPOSITORY / PUBLIC DOCS</span><span>v1.0</span></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb"><span>NEXUSPC</span><b>/</b><strong id="top-title">DOCUMENTATION</strong></div>
+      <div class="top-right"><span class="verified"><i></i> ARCHIVE VERIFIED · 30 NOV 2026</span><a class="repo-top-link" href="https://github.com/DLAutyba/NexusPC" target="_blank" rel="noopener noreferrer">GitHub Repository <b>↗</b></a></div>
+    </header>
+    <section class="tab active" id="tab-docs" data-title="DOCUMENTATION">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><i></i> CROSS-PLATFORM PC CONTROL / PROJECT DOCUMENTATION</div>
+          <h1>One control layer.<br><em>Every machine.</em></h1>
+          <p class="lead">NexusPC — проект локального управления и мониторинга компьютера через Telegram Bot API. Две независимые реализации: Windows на базе ZCode и Linux на базе C++ / systemd с опциональным Qt6 GUI.</p>
+          <div class="hero-actions"><button class="primary" data-tab="archive">Открыть архив релизов <b>↗</b></button><button class="quiet" data-tab="roadmap">История проекта <b>→</b></button></div>
+          <div class="hero-meta"><span>WINDOWS / ZCODE</span><span>LINUX / QT6 + CLI</span><span>TELEGRAM BOT API</span></div>
+        </div>
+        <div class="hero-art" aria-label="Схема связи Telegram, компьютера и NexusPC">
+          <div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div>
+          <div class="core"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2218%22%20fill%3D%22%23101a22%22%20stroke%3D%22%23344e68%22%2F%3E%3Cpath%20d%3D%22M17%2044V20h6l18%2016V20h6v24h-6L23%2028v16h-6Z%22%20fill%3D%22%2362a8ff%22%2F%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2215%22%20r%3D%224%22%20fill%3D%22%2348d5ee%22%2F%3E%3C%2Fsvg%3E" alt=""><b>NEXUS<br>PC</b><small>CONTROL HUB</small></div>
+          <div class="art-node telegram"><b>TELEGRAM BOT API</b><small>AUTHORIZED CHAT</small></div>
+          <div class="art-node pc"><b>WINDOWS / LINUX</b><small>LOCAL AGENT</small></div>
+          <div class="art-node pairing"><b>PAIRING</b><small>DEVICE BINDING</small></div>
+          <div class="art-caption">STATUS · DIAGNOSTICS · CONTROL<br><span>OUTBOUND HTTPS / TLS</span></div>
+        </div>
+      </div>
+      <div class="stats">
+        <article><small>UNIQUE ZIP CONTENTS</small><b id="stat-unique">47</b><span>уникальных опубликованных ZIP</span><i>▤</i></article>
+        <article><small>WINDOWS SOURCE</small><b>1.6.1</b><span>ZCode · source pre-release</span><i>▣</i></article>
+        <article><small>LINUX SOURCE</small><b>0.5.0</b><span>Beta · current snapshot</span><i>⌁</i></article>
+        <article><small>PLATFORM TRACKS</small><b>02</b><span>Windows + Linux</span><i>∞</i></article>
+      </div>
+      <div class="section-head"><div><small>01 / PRODUCT OVERVIEW</small><h2>Что такое NexusPC</h2></div><p>Не удалённый терминал и не универсальный shell. Это ограниченный набор управляемых функций, привязанных к авторизованному Telegram-пользователю.</p></div>
+      <div class="features">
+        <article><i class="feature-icon lime">◉</i><small>01 / MONITORING</small><h3>Состояние системы</h3><p>Сводка CPU, RAM, дисков, аптайма и состояния агента. Набор доступных метрик зависит от ОС и версии.</p><footer>STATUS / RESOURCES <b>↗</b></footer></article>
+        <article><i class="feature-icon mint">⌘</i><small>02 / TELEGRAM</small><h3>Управление через Bot API</h3><p>Команды и inline-меню в личном чате с сопряжённым пользователем. Токен бота, не личная Telegram-сессия.</p><footer>BOT API / PAIRING <b>↗</b></footer></article>
+        <article><i class="feature-icon blue">▣</i><small>03 / DIAGNOSTICS</small><h3>Диагностика и уведомления</h3><p>Статус соединения, безопасные диагностические сведения и оповещения о выбранных системных событиях.</p><footer>ALERTS / LOGS <b>↗</b></footer></article>
+        <article><i class="feature-icon amber">⛨</i><small>04 / SAFETY</small><h3>Ограниченные действия</h3><p>Опасные системные действия требуют отдельного подтверждения. Произвольное выполнение команд не является частью проекта.</p><footer>ALLOWLIST / CONFIRMATION <b>↗</b></footer></article>
+      </div>
+      <div class="section-head compact"><div><small>02 / QUICK START</small><h2>Инструкции по платформам</h2></div><p>Архивы содержат исходный код. Для запуска нужно собрать приложение на целевой ОС и настроить тестового Telegram-бота.</p></div>
+      <div class="segments"><button class="segment active" data-guide="windows">Windows 1.6.1</button><button class="segment" data-guide="linux">Linux 0.5.0 Beta</button></div>
+      <div class="guide" id="guide-windows">
+        <div class="guide-title"><i>01</i><div><small>WINDOWS / ZCODE</small><h3>Сборка и первый запуск</h3><p>Исходный проект C++20 / Win32. Пакет не содержит готового EXE.</p></div></div>
+        <ol class="steps">
+          <li><b>Скачай исходный ZIP</b><p>Используй `NexusPC_Windows_1.6.1_Source.zip` из вкладки архивов. Распакуй в отдельную папку, путь желательно без спецсимволов.</p></li>
+          <li><b>Подготовь Windows toolchain</b><p>Нужны CMake, C++ toolchain и Windows SDK. В проекте есть `build.bat` и инструкция `BUILD_WINDOWS_RU.md`.</p></li>
+          <li><b>Собери Release</b><p>Открой терминал в корне проекта и запусти команду ниже. Не запускай параллельно другой polling-агент с тем же Bot Token.</p><div class="code-row"><code>build.bat mingw -Clean</code><button data-copy="build.bat mingw -Clean">COPY</button></div></li>
+          <li><b>Создай отдельного тестового бота</b><p>Получи Bot Token через BotFather. Не вставляй токен в публичный GitHub, README или диагностические отчёты.</p></li>
+          <li><b>Настрой pairing и проверь</b><p>Запусти приложение, внеси токен в интерфейсе, выполни сопряжение и проверь сначала безопасные команды `/status`, `/resources`, `/device`.</p></li>
+          <li><b>Проверь автозапуск</b><p>Он работает после входа пользователя в Windows. Уведомление Online требует pairing, включённой настройки уведомлений и доступа к сети.</p></li>
+        </ol>
+        <div class="notice"><b>Проверено не полностью:</b> Windows 1.6.1 прошла статический аудит 30/30, но native build, GUI runtime, installer и live Telegram E2E в проверочной среде не выполнялись.</div>
+        <div class="guide-foot">SOURCE ONLY · WINDOWS 10/11 x64 TARGET · TEST WITH A SEPARATE BOT</div>
+      </div>
+      <div class="guide hidden" id="guide-linux">
+        <div class="guide-title"><i class="mint-number">02</i><div><small>LINUX / C++ CLI + OPTIONAL QT6 GUI</small><h3>Установка на CachyOS / Arch Linux</h3><p>Linux 0.5.0 Beta. Агент и GUI имеют независимые механизмы автозапуска.</p></div></div>
+        <ol class="steps">
+          <li><b>Скачай и распакуй ZIP</b><p>Используй `NexusPC_Linux_0.5.0_Beta_Source.zip`. Распакуй проект в отдельный каталог.</p></li>
+          <li><b>Открой терминал в корне</b><p>Убедись, что установлены компилятор C++, CMake, curl development files, systemd user session и Qt6 Widgets для GUI.</p></li>
+          <li><b>Запусти установщик из исходников</b><div class="code-row"><code>bash linux/scripts/install-from-source.sh</code><button data-copy="bash linux/scripts/install-from-source.sh">COPY</button></div><p>Скрипт проверяет зависимости, собирает проект и запускает тесты перед установкой.</p></li>
+          <li><b>Настрой Telegram</b><p>Введи токен отдельного тестового бота и Telegram User ID через интерфейс. Не передавай секрет через аргументы командной строки.</p></li>
+          <li><b>Включи автозапуск отдельно</b><p>В настройках выбери автозапуск Telegram-агента через user systemd и GUI через XDG Autostart. Это два независимых переключателя.</p></li>
+          <li><b>Проверь журнал</b><p>Используй «Журнал агента» или `journalctl --user -u nexuspc-control.service`. Online/Offline уведомления дополнительно включаются на вкладке Telegram.</p></li>
+        </ol>
+        <div class="notice"><b>Ограничение:</b> CLI собран и проверен. Qt6 GUI не компилировался в исходной release-среде. Токен хранится в config.json с правами 0600 в каталоге 0700, но не зашифрован.</div>
+        <div class="guide-foot">BETA SOURCE · SYSTEMD USER SESSION · GUI NEEDS QT6 WIDGETS</div>
+      </div>
+      <div class="section-head"><div><small>03 / COMMAND SURFACE</small><h2>Функции Telegram</h2></div><p>Набор команд и доступность отдельных возможностей различаются между выпусками. Таблица отражает общий контракт последних веток, а не гарантирует присутствие каждой команды в каждом snapshot.</p></div>
+      <div class="commands">
+        <div class="command-head"><span>COMMAND / AREA</span><span>НАЗНАЧЕНИЕ</span><span>КАТЕГОРИЯ</span></div>
+        <div class="command"><code>/status</code><span>Состояние агента и подключение</span><i>STATUS</i></div>
+        <div class="command"><code>/resources</code><span>Сводка ресурсов системы</span><i>MONITORING</i></div>
+        <div class="command"><code>/device</code><span>Installation ID и сведения об устройстве (ветки, где реализовано)</span><i>IDENTITY</i></div>
+        <div class="command"><code>/disks</code><span>Сведения о локальных дисках (Windows 1.4.0+ snapshot)</span><i>DIAGNOSTICS</i></div>
+        <div class="command"><code>/alerts</code><span>Настройка пороговых уведомлений (Windows 1.4.0+ snapshot)</span><i>NOTIFICATIONS</i></div>
+        <div class="command"><code>/processes</code><span>Список процессов (если доступно в сборке)</span><i>DIAGNOSTICS</i></div>
+        <div class="command"><code>/screenshot</code><span>Скриншот по команде авторизованного пользователя</span><i>DIAGNOSTICS</i></div>
+        <div class="command"><code>/lock · /shutdown · /restart</code><span>Ограниченные локальные действия с подтверждением</span><i>CONTROL</i></div>
+        <div class="command"><code>/cancel</code><span>Отмена собственного ожидающего действия, где поддерживается</span><i>CONTROL</i></div>
+        <div class="command-foot">Список носит справочный характер. Реальные команды смотри в CHANGELOG/README выбранного ZIP. Не используй его как гарантию совместимости между версиями.</div>
+      </div>
+      <div class="section-head"><div><small>04 / SECURITY MODEL</small><h2>Границы безопасности</h2></div><p>Система строится вокруг явного сопряжения, списка разрешённых действий и одного владельца Telegram polling на каждый Bot Token.</p></div>
+      <div class="security-grid">
+        <article><b>01</b><div><h3>Только Telegram Bot API</h3><p>Проект использует bot token и Bot API. Он не импортирует пользовательские MTProto-сессии, cookies или Telegram Desktop `tdata`.</p></div><small>DESIGN BOUNDARY</small></article>
+        <article><b>02</b><div><h3>Один авторизованный пользователь</h3><p>Pairing связывает установку с конкретным Telegram-пользователем. Критичные callback требуют проверки владельца и подтверждения.</p></div><small>PAIRING</small></article>
+        <article><b>03</b><div><h3>Никакого удалённого shell</h3><p>Не добавлять произвольные PowerShell, CMD, Bash или другие механизмы выполнения команд. Допустимы только явно перечисленные функции.</p></div><small>ALLOWLIST</small></article>
+        <article><b>04</b><div><h3>Учитывай конфликт 409</h3><p>Нельзя использовать один Bot Token в нескольких независимых polling-процессах одновременно. До Relay используй разные токены для разных ПК.</p></div><small class="warn">HTTP 409</small></article>
+        <article><b>05</b><div><h3>Не публикуй секреты</h3><p>Не загружай config.json, Bot Token, Telegram ID, пользовательские логи, скриншоты или тестовые данные в открытый репозиторий.</p></div><small class="warn">PUBLIC REPO RISK</small></article>
+        <article><b>06</b><div><h3>Не путай статический аудит с тестом</h3><p>Проверка исходников и CRC не доказывают, что GUI собран, приложение запускается или Telegram E2E пройден.</p></div><small>RELEASE QUALITY</small></article>
+      </div>
+      <div class="section-head"><div><small>05 / ENGINEERING NOTES</small><h2>Отчёты и первоисточники</h2></div><p>Ключевые документы из архива проекта. Они содержат детали проверок, найденные дефекты, ограничения и следующие технические этапы.</p></div>
+      <div class="report-library">
+        <a href="docs/reports/NexusPC_AUDIT_AND_ROADMAP_RU.md"><small>BASELINE AUDIT</small><b>Аудит Windows 1.5.5 и Linux 0.3.1</b><span>Сравнение версий, lineage, ограничения и план обновлений ↗</span></a>
+        <a href="docs/reports/NexusPC_Linux_0.5.0_Validation_RU.md"><small>LINUX 0.5.0</small><b>Validation report</b><span>Проверки CLI, systemd, XDG Autostart и известные ограничения ↗</span></a>
+        <a href="docs/reports/NexusPC_ZCode_TechnicalReview.md"><small>ZCODE ENGINEERING</small><b>Технический разбор ZCode</b><span>Жизненный цикл окна, потоки, pairing, тесты и безопасность ↗</span></a>
+        <a href="docs/reports/NexusPC_Second_Audit_Report_2026-11-29.md"><small>RELEASE QUALITY</small><b>Повторный аудит</b><span>Дополнительные дефекты и результаты повторной проверки ↗</span></a>
+        <a href="docs/reports/NexusPC_Next_Update_Roadmap_RU.md"><small>NEXT RELEASES</small><b>План следующих обновлений</b><span>Linux 0.6.0 → 1.0.0, Relay и Windows 2.0.0 ↗</span></a>
+        <a href="docs/reports/MULTI_DEVICE_ROADMAP_RU.md"><small>MULTI-DEVICE</small><b>Архитектура Relay</b><span>Устройства, ключи, адресация команд, revoke и критерии готовности ↗</span></a>
+      </div>
+      <div class="agreement">
+        <div class="agreement-symbol">§</div><div><small>LICENSE / PROJECT AGREEMENT</small><h2>Лицензия и условия использования</h2><p>В проверенных пакетах Windows 1.6.1 и Linux 0.5.0 присутствует файл MIT LICENSE. Для конкретного ZIP юридически значимым остаётся именно текст LICENSE внутри него. Этот раздел кратко объясняет условия, а не заменяет лицензию.</p>
+          <div class="agreement-columns"><div><b>Что разрешает MIT</b><p>Использовать, копировать, изменять, объединять, публиковать, распространять, сублицензировать и продавать копии ПО при сохранении уведомления об авторских правах и текста лицензии.</p></div><div><b>Что важно понимать</b><p>ПО предоставляется «AS IS», без гарантий. Авторы не несут ответственности в пределах, описанных лицензией. Пользователь отвечает за безопасную настройку, защиту токенов и соблюдение законов.</p></div></div>
+          <a href="archive/windows/releases/1.6.1/NexusPC_Windows_1.6.1_Source.zip" download>Windows 1.6.1 source + LICENSE ↗</a><span> · </span><a href="archive/linux/releases/0.5.0/NexusPC_Linux_0.5.0_Beta_Source.zip" download>Linux 0.5.0 source + LICENSE ↗</a>
+        </div>
+      </div>
+      <div class="end-note"><span>NEXUSPC / PROJECT KNOWLEDGE BASE</span><span>NEXUSPC PROJECT HUB · 30 NOV 2026</span></div>
+    </section>
+<section class="tab" id="tab-roadmap" data-title="HISTORY / ROADMAP">
+ <div class="page-intro"><div><div class="eyebrow"><i></i> RELEASE LINEAGE / ARCHITECTURE</div><h1>Не просто версии.<br><em>История решений.</em></h1><p>Ветки развивались параллельно. Здесь показано происхождение по архивам и CHANGELOG, а не выдуманная линейная нумерация.</p></div><aside><small>HISTORY RANGE</small><b>28.11 → 30.11</b><span>2026 · ARCHIVE SNAPSHOT</span></aside></div>
+ <div class="legend"><span><i class="lime-dot"></i>ZCode / Windows</span><span><i class="blue-dot"></i>Claude / Windows</span><span><i class="mint-dot"></i>Linux</span><span><i class="dash-dot"></i>Planned / not implemented</span></div>
+ <div class="origin"><i>N</i><div><small>28 NOV 2026 · EARLIEST FOUND SNAPSHOT</small><h2>NexusPC_Project.zip</h2><p>Исходный Windows C++20 / Win32 проект. Версия в названии отсутствует — номер 1.0.0 не присваиваем.</p></div><b>ORIGIN</b></div><div class="branch-label">THE PROJECT DIVERGES INTO SEPARATE IMPLEMENTATIONS <i></i></div>
+ <article class="track win-track"><header><div><i>▣</i><div><small>TRACK A / WINDOWS</small><h2>ZCode implementation</h2><p>Direct2D / DirectWrite · Win32 · Windows 10/11 x64</p></div></div><b class="track-current">CURRENT <em>1.6.1</em></b></header><div class="timeline-wrap"><div class="timeline nine">
+  <article><small>REVIEWED</small><b>1.2.1</b><p>Аудированная база ZCode. Исправления lifecycle, pairing и тестового контура.</p><i>ZCODE AUDITED</i></article>
+  <article><small>UI SERIES</small><b>1.2.2 → 1.2.8</b><p>MultiBuild, hotfix, audit fixes и обновление Dashboard.</p><i>MULTIBUILD</i></article>
+  <article><small>29 NOV</small><b>1.2.9</b><p>Карточки, типографика, статусные поверхности и размеры окна.</p><i>IMBA DASHBOARD</i></article>
+  <article><small>29 NOV</small><b>1.3.0</b><p>Три темы, Settings, анимации, улучшенная инструкция Wake-on-LAN.</p><i>THEMES / SETTINGS</i></article>
+  <article><small>SNAPSHOT</small><b>1.4.0</b><p>Installation ID, /device, /disks, /alerts. Development snapshot, не вся база 1.5.x.</p><i>DEVICE / ALERTS</i></article>
+  <article><small>BASELINE RESET</small><b>1.5.0</b><p>Основа 1.3.0 с выборочно перенесённой диагностикой из 1.4.0.</p><i>WINDOWS SOURCE</i></article>
+  <article><small>PATCH</small><b>1.5.5</b><p>Открытие папки логов, копирование Installation ID, обновление User-Agent.</p><i>MINOR UPDATE</i></article>
+  <article><small>RELIABILITY</small><b>1.6.0</b><p>Online notification retry, проверка Telegram, release packaging.</p><i>LIFECYCLE</i></article>
+  <article class="current"><small>CURRENT SOURCE</small><b>1.6.1</b><p>Компактное Telegram-меню из пяти разделов, вложенная навигация и Back.</p><i>LATEST · 204 KB</i></article>
+ </div></div><div class="track-note"><b>ВАЖНО:</b> 1.5.0 не является буквальным наследником всех исходников 1.4.0. Это подтверждено аудитом и README текущего 1.6.1.</div></article>
+ <article class="track claude-track"><header><div><i>◈</i><div><small>TRACK B / WINDOWS</small><h2>Claude implementation</h2><p>Отдельная реализация · собственные исходники и UI</p></div></div><b class="experimental">EXPERIMENTAL</b></header><div class="claude-flow"><div><small>PARALLEL SERIES</small><b>1.1.1 → 1.1.8</b><p>MultiBuild: исправления интерфейса, потоков, сборки и UX.</p></div><span>→</span><div><small>GUI REDESIGN</small><b>1.2.0 ImbaUI</b><p>Вертикальная навигация, карточный Dashboard, адаптивная раскладка и DPI.</p></div><span>→</span><div class="dashed"><small>PARALLEL PROTOTYPE</small><b>GUI Redesign</b><p>Экспериментальная переработка Win32 GUI. Не замена ZCode 1.6.1.</p></div></div></article>
+ <article class="track linux-track"><header><div><i>⌁</i><div><small>TRACK C / LINUX</small><h2>Independent Linux implementation</h2><p>C++20 CLI agent · optional Qt6 GUI · systemd user service</p></div></div><b class="track-current mint-current">CURRENT <em>0.5.0 Beta</em></b></header><div class="timeline-wrap"><div class="timeline seven">
+  <article><small>ALPHA</small><b>0.1.0</b><p>Первый Linux source snapshot; отдельно есть Debian 13 x86-64 bundle.</p><i>CLI FOUNDATION</i></article>
+  <article><small>ALPHA</small><b>0.2.0</b><p>Qt6 GUI, Dashboard, настройки, процессы и security audit.</p><i>QT6 GUI</i></article>
+  <article><small>BETA</small><b>0.3.0</b><p>Network, resource alerts и lifecycle notifications.</p><i>CORE FEATURES</i></article>
+  <article><small>BETA</small><b>0.3.1</b><p>Настройки GUI, темы, частота обновления и завершение агента.</p><i>GUI SETTINGS</i></article>
+  <article><small>BETA</small><b>0.4.0</b><p>Единый lifecycle между GUI и systemd, диагностика и installer.</p><i>SYSTEMD CONTROL</i></article>
+  <article><small>HOTFIX</small><b>0.4.2 + HF1</b><p>Компактное Telegram-меню; hotfix исправляет недостающие объявления systemd state.</p><i>MENU / FIX</i></article>
+  <article class="current mint-current-node"><small>CURRENT SOURCE</small><b>0.5.0 Beta</b><p>Автозапуск агента и GUI независимо, журнал агента, диагностика HTTP 409.</p><i>LATEST · 92 KB</i></article>
+ </div></div><div class="track-note"><b>ТЕХНИЧЕСКОЕ ОГРАНИЧЕНИЕ:</b> Linux 0.5.0 CLI собирался и тестировался. Qt6 GUI не компилировался в исходной release-среде; токен пока хранится в JSON без шифрования.</div></article>
+ <div class="future-head"><div><small>NEXT / NOT YET IMPLEMENTED</small><h2>Куда проект движется</h2><p>Дорожная карта — план, а не список уже существующих функций.</p></div><b>PLANNED</b></div>
+ <div class="future-grid"><article><small>LINUX 0.6.0</small><h3>Device identity & settings</h3><p>Installation ID NXC-, единая карточка устройства, polish настроек и проверка systemd без подвисания GUI.</p><i>PLANNED</i></article><article><small>LINUX 0.7.x</small><h3>Secret Service / KWallet</h3><p>Перенос Bot Token в системное хранилище секретов с миграцией и безопасным fallback.</p><i>PLANNED</i></article><article><small>LINUX 0.8.x → 1.0.0</small><h3>Stabilization</h3><p>Сборки Qt6, CachyOS/KDE runtime, установка/обновление, Telegram E2E и функциональный паритет.</p><i>PLANNED</i></article><article class="relay"><small>LINUX 1.5.0</small><h3>Первая фаза Relay</h3><p>Единый Telegram ingress, реестр устройств, исходящие TLS-соединения, адресация команд, pairing и revoke. Сначала Linux-узлы.</p><i>ARCHITECTURE MILESTONE</i></article><article class="relay"><small>WINDOWS 2.0.0</small><h3>Windows Relay client</h3><p>Подключение Windows-агента к тому же Relay-протоколу после Linux-фазы.</p><i>ARCHITECTURE MILESTONE</i></article></div>
+ <div class="principle"><b>∞</b><div><small>ARCHITECTURE RULE</small><h3>One Telegram ingress. Multiple authenticated nodes.</h3><p>До появления Relay нельзя запускать несколько polling-агентов с одним Bot Token. Используй отдельный токен на каждый ПК. Relay должен принимать только адресованные ему команды и не добавлять удалённый shell.</p></div></div>
+</section>
+<section class="tab" id="tab-archive" data-title="ARCHIVE / RELEASES">
+ <div class="page-intro"><div><div class="eyebrow"><i></i> SOURCE REGISTRY / DOWNLOADS</div><h1>Каждый архив.<br><em>На своём месте.</em></h1><p>Каталог отсортирован от старых архивных записей к новым по дате их сохранения в библиотеке. Дата на карточке — дата появления записи в архиве, а не обязательно дата создания сборки. Повторные загрузки объединены по SHA-256, исходные имена сохранены.</p></div><aside><b id="archive-total">47</b><small>UNIQUE CONTENTS</small><span>47 downloadable archives</span></aside></div>
+ <div class="warning"><b>!</b><div><strong>Только проверенные публичные архивы.</strong><p>В каталоге представлены 47 уникальных ZIP. Устаревшие и служебные пакеты с исполняемыми файлами, кэшем или тестовыми данными не включены в публичную раздачу.</p></div></div>
+ <div class="archive-toolbar"><label class="search"><span>⌕</span><input id="archive-search" type="search" placeholder="Поиск по версии, имени или SHA-256..."></label><div class="filters" id="archive-filters"><button class="active" data-filter="all">Все <b id="count-all">47</b></button><button data-filter="original">Origin</button><button data-filter="zcode">ZCode</button><button data-filter="claude">Claude</button><button data-filter="linux">Linux</button></div></div>
+ <div class="archive-status"><span>● 47 AVAILABLE DOWNLOADS</span><span id="archive-shown">47 ITEMS SHOWN</span><span>OLDEST → NEWEST · HASH-VERIFIED</span></div><div id="archive-list" class="archive-list"></div><div id="archive-empty" class="empty hidden"><b>Ничего не найдено</b><span>Измени поиск или фильтр.</span></div>
+ <div class="archive-note"><b>Публичный каталог:</b> ZIP можно скачать напрямую, а исходный файл и его историю открыть в <a href="https://github.com/DLAutyba/NexusPC" target="_blank" rel="noopener noreferrer">официальном репозитории NexusPC ↗</a>. Исторические дубликаты объединены по SHA-256. Непроверенные и служебные пакеты в публичную выдачу не включены.</div>
+ <div class="latest-downloads"><div><small>LATEST SOURCE PACKAGES</small><h2>Актуальные файлы</h2><p>Включены в этот комплект и скачиваются без GitHub.</p></div><div class="download-cards"><a href="archive/windows/releases/1.6.1/NexusPC_Windows_1.6.1_Source.zip" download><small>WINDOWS</small><b>1.6.1 Source ZIP</b><span>204 KB · SHA-256 verified</span><i>↓</i></a><a href="archive/linux/releases/0.5.0/NexusPC_Linux_0.5.0_Beta_Source.zip" download><small>LINUX</small><b>0.5.0 Beta Source ZIP</b><span>92 KB · SHA-256 verified</span><i>↓</i></a></div></div>
+</section>
+<footer class="site-footer"><div><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2218%22%20fill%3D%22%23101a22%22%20stroke%3D%22%23344e68%22%2F%3E%3Cpath%20d%3D%22M17%2044V20h6l18%2016V20h6v24h-6L23%2028v16h-6Z%22%20fill%3D%22%2362a8ff%22%2F%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2215%22%20r%3D%224%22%20fill%3D%22%2348d5ee%22%2F%3E%3C%2Fsvg%3E" alt=""><b>NEXUSPC</b><span>PROJECT HUB</span></div><span>NEXUSPC PROJECT HUB · 30 NOV 2026</span><span>BUILT FOR CLARITY, NOT HYPE.</span></footer>
+</main></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  'use strict';
+  const data = window.NEXUSPC_DATA || {};
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const state = { tab: 'docs', filter: 'all', search: '', guide: 'windows' };
+  const toastNode = $('#toast');
+  let toastTimer;
+
+  function toast(message) {
+    if (!toastNode) return;
+    toastNode.textContent = message;
+    toastNode.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastNode.classList.remove('show'), 2200);
+  }
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+  }
+  async function copyText(value) {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = value;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+    toast('Скопировано в буфер обмена');
+  }
+  const repoRoot = String(data.github?.repoRoot || 'https://github.com/DLAutyba/NexusPC').replace(/\/+$/, '');
+  const branch = String(data.github?.branch || 'main');
+  function githubBlob(path) {
+    if (!path) return repoRoot;
+    const safePath = path.split('/').map(encodeURIComponent).join('/');
+    return `${repoRoot}/blob/${encodeURIComponent(branch)}/${safePath}`;
+  }
+  function setTab(name) {
+    if (!['docs', 'roadmap', 'archive'].includes(name)) name = 'docs';
+    state.tab = name;
+    $$('.tab').forEach(section => section.classList.toggle('active', section.id === `tab-${name}`));
+    $$('.nav-item[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === name));
+    const heading = $(`#tab-${name}`);
+    if (heading && $('#top-title')) $('#top-title').textContent = heading.dataset.title;
+    history.replaceState(null, '', `#${name}`);
+    if (name === 'archive') renderArchive();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    $('#sidebar')?.classList.remove('mobile-open');
+  }
+  $$('[data-tab]').forEach(button => button.addEventListener('click', () => {
+    setTab(button.dataset.tab);
+    if (button.dataset.filter) setFilter(button.dataset.filter);
+  }));
+  window.addEventListener('hashchange', () => setTab(location.hash.slice(1)));
+  if (location.hash) setTab(location.hash.slice(1));
+
+  // Platform-specific quick-start switch.
+  $$('[data-guide]').forEach(button => button.addEventListener('click', () => {
+    state.guide = button.dataset.guide;
+    $$('[data-guide]').forEach(item => item.classList.toggle('active', item === button));
+    $('#guide-windows')?.classList.toggle('hidden', state.guide !== 'windows');
+    $('#guide-linux')?.classList.toggle('hidden', state.guide !== 'linux');
+  }));
+  $$('[data-copy]').forEach(button => button.addEventListener('click', () => copyText(button.dataset.copy)));
+
+  // Public archive: search, filters, direct downloads and read-only GitHub source links.
+  const records = (data.archive || []).filter(record => record.included === true);
+  if ($('#stat-unique')) $('#stat-unique').textContent = String(records.length);
+  if ($('#archive-total')) $('#archive-total').textContent = String(records.length);
+  if ($('#count-all')) $('#count-all').textContent = String(records.length);
+  $('#archive-search')?.addEventListener('input', event => {
+    state.search = event.target.value.toLowerCase().trim();
+    renderArchive();
+  });
+  $$('#archive-filters [data-filter]').forEach(button => button.addEventListener('click', () => setFilter(button.dataset.filter)));
+  function setFilter(value) {
+    state.filter = value;
+    $$('#archive-filters [data-filter]').forEach(button => button.classList.toggle('active', button.dataset.filter === value));
+    renderArchive();
+  }
+  function formatBytes(bytes) {
+    return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(2)} MB` : `${Math.round(bytes / 1024)} KB`;
+  }
+  function formatDate(value) {
+    if (!value) return 'DATE NOT RECORDED';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'DATE NOT RECORDED';
+    return date.toLocaleString('ru-RU', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+  }
+  function renderArchive() {
+    const container = $('#archive-list');
+    if (!container) return;
+    const visible = records.filter(record => {
+      const familyMatch = state.filter === 'all' || record.family === state.filter;
+      const haystack = [record.name, record.platform, record.sha256].join(' ').toLowerCase();
+      return familyMatch && (!state.search || haystack.includes(state.search));
+    });
+    if ($('#archive-shown')) $('#archive-shown').textContent = `${visible.length} ITEMS SHOWN`;
+    $('#archive-empty')?.classList.toggle('hidden', visible.length !== 0);
+    container.innerHTML = visible.map(record => {
+      const fileLink = record.localPath ? encodeURI(record.localPath) : '';
+      const sourceLink = githubBlob(record.repoPath);
+      const category = record.family === 'linux' ? 'LINUX SOURCE' :
+        record.family === 'claude' ? 'CLAUDE EXPERIMENT' :
+        record.family === 'original' ? 'ORIGINAL SNAPSHOT' : 'ZCODE SOURCE';
+      const copies = record.copies > 1 ? ` · ${record.copies} identical uploads` : '';
+      return `<article class="archive-item">
+        <div class="archive-file"><div class="file-type">ZIP</div><div class="file-name-wrap">
+          <span class="file-name" title="${escapeHtml(record.name)}">${escapeHtml(record.name)}</span>
+          <div class="file-meta">${formatDate(record.createdAt)} · ${formatBytes(record.bytes)} · ${record.entries} files · ${escapeHtml(category)}${copies}</div>
+        </div></div>
+        <div class="archive-platform">${escapeHtml(record.platform)}<small>${escapeHtml(record.repoPath)}</small></div>
+        <div class="archive-hash" title="${escapeHtml(record.sha256)}">SHA ${escapeHtml(record.sha256.slice(0, 16))}…</div>
+        <div class="archive-actions">
+          ${fileLink ? `<a class="mini-action" href="${fileLink}" download>DOWNLOAD ↓</a>` : ''}
+          <a class="mini-action" href="${sourceLink}" target="_blank" rel="noopener noreferrer">SOURCE ↗</a>
+        </div>
+      </article>`;
+    }).join('');
+  }
+  renderArchive();
+})();
+</script>
+</body></html>
