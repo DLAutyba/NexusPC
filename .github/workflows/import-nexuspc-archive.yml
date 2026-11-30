@@ -1,6 +1,7 @@
 name: Import NexusPC repository archive
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -16,7 +17,7 @@ concurrency:
 
 jobs:
   import:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -77,6 +78,11 @@ jobs:
           archive.unlink()
           print(f"Extracted {extracted} files into the repository root")
           PY
+
+      # The repository-import token cannot push a newly-added root workflow file.
+      # Keep the optional repository-validation workflow out of this import commit.
+      - name: Exclude optional workflow requiring elevated workflow permissions
+        run: rm -f .github/workflows/repository-validation.yml
 
       - name: Validate website and archive integrity
         run: |
