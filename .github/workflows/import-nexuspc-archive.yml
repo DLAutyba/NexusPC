@@ -1,0 +1,99 @@
+name: Import NexusPC repository archive
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - NexusPC_Repository_Initial.zip
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nexuspc-initial-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Safely extract the prepared repository archive
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import shutil
+          import stat
+          import zipfile
+
+          archive = Path("NexusPC_Repository_Initial.zip")
+          root = Path.cwd().resolve()
+          expected_prefix = "NexusPC_Repository_Initial/"
+
+          if not archive.is_file():
+              raise SystemExit("Import archive is missing")
+
+          extracted = 0
+          with zipfile.ZipFile(archive) as zf:
+              bad = zf.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP CRC error: {bad}")
+
+              for item in zf.infolist():
+                  name = item.filename
+                  if not name.startswith(expected_prefix):
+                      raise SystemExit(f"Unexpected path in archive: {name}")
+
+                  member = PurePosixPath(name)
+                  if member.is_absolute() or ".." in member.parts or "\\" in name:
+                      raise SystemExit(f"Unsafe archive path: {name}")
+                  if item.is_dir():
+                      continue
+
+                  mode = (item.external_attr >> 16) & 0o170000
+                  if mode == stat.S_IFLNK:
+                      raise SystemExit(f"Symlinks are not allowed: {name}")
+
+                  relative_parts = member.parts[1:]
+                  if not relative_parts or relative_parts[0] == ".git":
+                      raise SystemExit(f"Invalid destination path: {name}")
+
+                  destination = root.joinpath(*relative_parts)
+                  if not destination.resolve().is_relative_to(root):
+                      raise SystemExit(f"Path escapes repository: {name}")
+
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  with zf.open(item) as source, destination.open("wb") as target:
+                      shutil.copyfileobj(source, target)
+                  extracted += 1
+
+          archive.unlink()
+          print(f"Extracted {extracted} files into the repository root")
+          PY
+
+      - name: Validate website and archive integrity
+        run: |
+          python3 --version
+          python3 scripts/build_website.py --check
+          python3 scripts/validate_repository.py
+          git diff --check
+
+      - name: Commit imported repository
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No repository changes to commit"
+            exit 1
+          fi
+          git commit -m "chore: publish initial NexusPC repository"
+          git push origin HEAD:main
