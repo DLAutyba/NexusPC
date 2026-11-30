@@ -16,3 +16,10 @@ All notable repository-level changes are recorded here. Application version hist
 - Added owner-only Cloudflare Pages Git integration instructions and settings.
 
 This repository bootstrap is not a new application release and does not change Windows 1.6.1 or Linux 0.5.0 application version numbers.
+
+## Unreleased — Website refresh
+
+- Fixed archive card overflow at tablet widths by replacing the rigid four-column layout with a two-column compact layout.
+- Added RU/EN website language switching with browser preference persistence and localized archive actions, dates and status labels.
+- Refined the dark UI with subtle grid lighting, responsive header controls and safer overflow handling.
+- Added application RU/EN localization to the roadmap; native app localization remains planned and is not claimed as implemented.
