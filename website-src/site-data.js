@@ -1,19 +1,27 @@
 window.NEXUSPC_DATA = {
-  "snapshot": "2026-11-30",
+  "snapshot": "2026-12-01",
   "current": {
     "windows": {
-      "version": "1.6.1",
+      "version": "1.7.0",
       "label": "Windows · ZCode",
       "status": "Source pre-release",
-      "sha256": "27b2e467c6e9de05d363e95717cfbb1a3266ab504ca46a9b9e16f513dffba5be",
-      "path": "archive/windows/releases/1.6.1/NexusPC_Windows_1.6.1_Source.zip"
+      "sha256": "426a5ba6ced745b36a2d1815bc25b386782608be161fd6721ceefdc609e63607",
+      "path": "archive/windows/releases/1.7.0/NexusPC_Windows_1.7.0_Source.zip"
     },
     "linux": {
-      "version": "0.5.0 Beta",
+      "version": "0.7.1 Beta",
       "label": "Linux",
       "status": "Beta · Source",
-      "sha256": "e59500b8c48ea74b6358195ff7eafe47cd09f3ebe71d40f91fbc7bd2d4331db4",
-      "path": "archive/linux/releases/0.5.0/NexusPC_Linux_0.5.0_Beta_Source.zip"
+      "sha256": "89953d93d1a3ac4856478e16c953b426b74871bed308e5cf48f58c88ebf5ca88",
+      "path": "archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Source.zip",
+      "releasePackage": {
+        "sha256": "7b5f7db2d5141c69dca69d311429d3dcaf4811868633d804520a2a1728ef9a64",
+        "path": "archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Release_Package.zip"
+      }
+    },
+    "protocolKit": {
+      "version": "0.2.1",
+      "status": "Contract draft · not production Relay"
     }
   },
   "archive": [
@@ -834,6 +842,57 @@ window.NEXUSPC_DATA = {
       "localPath": "archive/windows/claude/NexusPC_Claude_MultiBuild_1_2_0_GUIRedesign.zip",
       "included": true,
       "createdAt": "2026-11-29T23:01:30+00:00"
+    },
+    {
+      "name": "NexusPC_Windows_1.7.0_Source.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 233411,
+      "entries": 92,
+      "sha256": "426a5ba6ced745b36a2d1815bc25b386782608be161fd6721ceefdc609e63607",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Windows_1.7.0_Source.zip"
+      ],
+      "repoPath": "website/archive/windows/releases/1.7.0/NexusPC_Windows_1.7.0_Source.zip",
+      "localPath": "archive/windows/releases/1.7.0/NexusPC_Windows_1.7.0_Source.zip",
+      "included": true,
+      "createdAt": "2026-12-01"
+    },
+    {
+      "name": "NexusPC_Linux_0.7.1_Source.zip",
+      "family": "linux",
+      "platform": "Linux",
+      "bytes": 122120,
+      "entries": 58,
+      "sha256": "89953d93d1a3ac4856478e16c953b426b74871bed308e5cf48f58c88ebf5ca88",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Linux_0.7.1_Source.zip"
+      ],
+      "repoPath": "website/archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Source.zip",
+      "localPath": "archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Source.zip",
+      "included": true,
+      "createdAt": "2026-12-01"
+    },
+    {
+      "name": "NexusPC_Linux_0.7.1_Release_Package.zip",
+      "family": "linux",
+      "platform": "Linux / Release package",
+      "bytes": 117962,
+      "entries": 3,
+      "sha256": "7b5f7db2d5141c69dca69d311429d3dcaf4811868633d804520a2a1728ef9a64",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Linux_0.7.1_Release_Package.zip"
+      ],
+      "repoPath": "website/archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Release_Package.zip",
+      "localPath": "archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Release_Package.zip",
+      "included": true,
+      "createdAt": "2026-12-01"
     }
   ],
   "github": {

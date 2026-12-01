@@ -49,8 +49,10 @@ def main():
     records = data.get("archive", [])
     included = [r for r in records if r.get("included")]
     quarantined = [r for r in records if not r.get("included")]
-    if len(included) != 47 or len(quarantined) != 0:
-        ok &= fail(f"expected 47 public downloadable records and no quarantine entries in the public index, got {len(included)} + {len(quarantined)}")
+    # Preserve the 47 historical public entries while allowing new release packages
+    # to be added to the same downloadable catalog over time.
+    if len(included) < 47 or len(quarantined) != 0:
+        ok &= fail(f"expected at least 47 public downloadable records and no quarantine entries, got {len(included)} + {len(quarantined)}")
 
     seen_hashes = set()
     for r in included:

@@ -1,94 +1,39 @@
-<div align="center">
-
 # NexusPC
 
-**A cross-platform local PC monitoring and control project.**
+Cross-platform local PC monitoring and constrained-control project using the Telegram Bot API.
 
-[![Repository validation](https://img.shields.io/github/actions/workflow/status/DLAutyba/NexusPC/repository-validation.yml?branch=main&label=repository%20validation)](https://github.com/DLAutyba/NexusPC/actions)
-![Windows](https://img.shields.io/badge/Windows-1.6.1%20source%20pre--release-2563eb)
-![Linux](https://img.shields.io/badge/Linux-0.5.0%20Beta-0891b2)
-![License](https://img.shields.io/badge/license-MIT-64748b)
+NexusPC has separate Windows and Linux implementations. It is designed around an allowlist of supported operations, explicit pairing and confirmation for disruptive actions. It is not an unrestricted remote shell.
 
-[Project website](https://nexusypc.pages.dev/) · [Documentation](website/index.html) · [Roadmap](ROADMAP_RU.md) · [Releases](https://github.com/DLAutyba/NexusPC/releases)
+## Current source status — 1 December 2026
 
-</div>
+| Component | Current version | Status |
+|---|---:|---|
+| Windows / ZCode | 1.7.0 | Source pre-release |
+| Linux | 0.7.1 | Beta |
+| Protocol Kit | 0.2.1 | Contract draft; not a production Relay |
 
-NexusPC is a local PC monitoring and constrained-control project that uses the **Telegram Bot API** as its remote interface. Windows and Linux are maintained as separate platform implementations. The repository keeps source trees, engineering documentation, validation notes, and a curated historical archive.
+Windows 1.7.0 has recorded static/source checks, but native MSVC/MinGW builds, installer creation, GUI runtime and live Telegram end-to-end testing remain unverified in the validation environment.
 
-> **Current project status — 30 November 2026:** Windows ZCode 1.6.1 is a source pre-release. Linux 0.5.0 is a Beta source snapshot. These are not claimed to be fully validated stable releases. See the platform notes and validation reports for exact coverage and known gaps.
+Linux 0.7.1 includes Secret Service integration and a privacy-safe `--doctor` path. CTest and CLI smoke checks passed, but a production libsecret build, real GNOME Keyring/KDE Wallet D-Bus tests, Qt6 GUI runtime and live Telegram end-to-end testing remain unverified. It therefore remains Beta.
 
-## Quick navigation
+Protocol Kit 0.2.1 defines a contract draft only. It is not integrated into the desktop clients and does not provide a production Relay.
 
-- **Public site:** <https://nexusypc.pages.dev/>
-- **Windows source:** [`platforms/windows/`](platforms/windows/)
-- **Linux source:** [`platforms/linux/`](platforms/linux/)
-- **Architecture overview:** [`docs/architecture/OVERVIEW_RU.md`](docs/architecture/OVERVIEW_RU.md)
-- **Current status and validation:** [`docs/STATUS_2026-11-30_RU.md`](docs/STATUS_2026-11-30_RU.md)
-- **Historical archive registry:** [`archive/ARCHIVE_REGISTRY_RU.md`](archive/ARCHIVE_REGISTRY_RU.md)
-- **Security policy:** [`SECURITY.md`](SECURITY.md)
-- **Russian overview:** [`README_RU.md`](README_RU.md)
+## Repository website
 
-## What NexusPC is designed to do
+The existing NexusPC Project Hub website is stored in [`website/`](website/). It contains documentation, roadmap/history, a searchable archive browser and 50 downloadable ZIP packages, including the latest source packages.
 
-- Show selected local system information such as CPU, memory, storage, uptime, and agent status.
-- Provide a narrow set of commands and notifications through the Telegram Bot API.
-- Pair an installation with one explicitly authorised private Telegram account.
-- Require confirmation for disruptive actions such as shutdown or restart.
-- Keep remote functionality allowlisted instead of exposing an arbitrary command shell.
+For Cloudflare Pages Direct Upload, use the separate `NexusPC_Cloudflare_Pages_Existing_Site_Update_2026-12-01.zip` deployment bundle. Instructions are in [`website/docs/CLOUDFLARE_DIRECT_UPLOAD_RU.md`](website/docs/CLOUDFLARE_DIRECT_UPLOAD_RU.md).
 
-NexusPC is **not** a general-purpose remote shell. It does not use Telegram Desktop `tdata`, MTProto user sessions, or webcam/microphone capture.
+## Security boundaries
 
-## Platform status
+- Use a separate Bot Token for each independent polling agent until a shared Relay is implemented. Multiple polling processes must not compete for the same token.
+- Supported commands are allowlisted; do not expose arbitrary CMD, PowerShell or Bash execution.
+- Disruptive actions require explicit confirmation where implemented.
+- Windows secret storage uses DPAPI; Linux token storage is being moved to Secret Service.
+- Pairing, device ACL, revocation, replay protection, rate limits and key rotation must be enforced by a future production Relay, not assumed from the Protocol Kit draft.
 
-| Track | Snapshot | Status | Notes |
-|---|---:|---|---|
-| Windows / ZCode | 1.6.1 | Source pre-release | Static audit completed; native Windows build, GUI runtime, installer, and live Telegram E2E still require target-system verification. |
-| Linux | 0.5.0 | Beta source | CLI build and scripted checks completed; Qt6 GUI compilation and full target-system runtime remain unverified. |
-| Claude GUI | 1.2.0 | Historical experiment | Preserved as a separate experimental branch in the archive; not merged into ZCode. |
+## Roadmap
 
-Windows and Linux are independent codebases, not a single cross-platform binary.
+The next validation steps are Windows 1.8.0, Linux 0.8.0, pre-Relay hardening and Protocol Kit transport evaluation. Linux Relay and multi-device milestones precede the Windows Relay client; Android/iOS/macOS clients are future work after the shared Relay/API is ready. These are roadmap targets, not released features.
 
-## Repository layout
-
-```text
-platforms/       Current Windows and Linux source trees
-website/         Static public site and 47 downloadable historical ZIPs
-website-src/     Editable source inputs for the self-contained site
-archive/         Historical registry, provenance notes, and checksums
-reports/         Audit and validation documents
-docs/            Architecture, status, and publishing documentation
-scripts/         Website builder and repository validation
-.github/         CI workflow, issue templates, and PR template
-```
-
-The deployable site is `website/index.html`. It is generated from `website-src/` and bundles its CSS, data, and JavaScript into one HTML document. Archive downloads and report links are stored below `website/`.
-
-## Build and verification
-
-Repository-level checks (Python 3.10+):
-
-```powershell
-python scripts/build_website.py --check
-python scripts/validate_repository.py
-```
-
-These checks validate generated-site freshness, archive paths, ZIP CRC integrity, SHA-256 values, and selected secret patterns. They do **not** replace native compilation, GUI/runtime testing on Windows or Linux, installer testing, or live Telegram end-to-end testing.
-
-Use the platform-specific instructions before building an agent:
-
-- Windows: [`platforms/windows/README.md`](platforms/windows/README.md)
-- Linux: [`platforms/linux/README.md`](platforms/linux/README.md)
-
-## Security and deployment notes
-
-- Never commit Telegram Bot Tokens, real Telegram IDs, personal logs, `config.json`, private keys, or screenshots containing personal information.
-- Linux 0.5.0 stores its token in a configuration file with restrictive filesystem permissions; it is not encrypted by the application.
-- Until a shared Relay architecture exists, do not run multiple independent polling agents with the same Bot Token.
-- The historical `NexusAPP.zip` bundle and unclassified `logs.zip` are excluded from public downloads.
-- The 47 downloadable historical ZIPs are deduplicated by SHA-256; their original application version labels are preserved without inventing missing versions.
-
-For automatic website deployment, connect this repository to a **new Cloudflare Pages project** using Git integration. Set production branch to `main`, leave the build command empty, and use `website` as the build output directory. Keep the existing Direct Upload site until the Git-integrated site has been tested. Full steps: [`docs/publishing/CLOUDFLARE_PAGES_GIT_SETUP_RU.md`](docs/publishing/CLOUDFLARE_PAGES_GIT_SETUP_RU.md).
-
-## License
-
-The repository-level license is MIT. Historical packages retain their own license notices where included. See [`LICENSE`](LICENSE).
+See the current reports under [`website/docs/reports/`](website/docs/reports/) for version status, release plan, roadmap and source-review limitations.

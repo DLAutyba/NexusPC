@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d11">
-  <meta name="description" content="NexusPC Project Hub — документация, история разработки, дорожная карта и архив исходных релизов Windows и Linux.">
+  <meta name="description" content="NexusPC Project Hub — Windows и Linux PC agents, secure Relay roadmap, Android и iOS mobile clients, documentation and source releases.">
   <title>NexusPC Project Hub — Documentation & Releases</title>
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
   <style>
@@ -22,6 +22,29 @@
 .publish-layout{display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:23px}.publish-main{display:grid;gap:11px}.publish-step{display:grid;grid-template-columns:35px 1fr;gap:15px;padding:21px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(140deg,#121c22,#0f171c)}.publish-step>i{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:rgba(98,168,255,.09);color:var(--lime);font-size:11px;font-weight:900;font-style:normal}.publish-step h2{font-size:16px;margin:5px 0 8px}.publish-step p{font-size:10px;color:#899990;line-height:1.75;margin:7px 0}.repo-tree{display:grid;gap:7px;background:#0a1115;border:1px solid var(--line);border-radius:9px;padding:13px;margin-top:12px}.repo-tree>b{font-size:9px;color:#d7e5dc}.repo-tree pre{font-size:9px;line-height:1.7;color:#8da89a;white-space:pre-wrap;margin:0;font-family:ui-monospace,Consolas,monospace}.repo-tree a{font-size:9px;color:var(--blue)}.publish-step ol{padding-left:17px;color:#8d9c94;font-size:10px;line-height:2}.publish-step ol b{color:#d5e0d8}.publish-aside{display:grid;align-content:start;gap:12px}.publish-aside article{padding:18px;border:1px solid var(--line);border-radius:14px;background:#111a20}.publish-aside article>span{width:32px;height:32px;display:grid;place-items:center;background:rgba(98,168,255,.1);color:var(--lime);border-radius:9px;font-size:19px;margin-bottom:15px}.publish-aside h3{font-size:15px;margin:5px 0 14px}.publish-aside ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.publish-aside li{font-size:9px;color:#94a39a}.publish-aside li.warn{color:var(--amber)}.publish-aside .privacy-aside>span{background:rgba(242,196,119,.1);color:var(--amber)}.privacy-aside p{font-size:9px;line-height:1.7;color:#899990}.privacy-aside a{font-size:8px;color:var(--amber)}.deploy-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:21px 23px;border:1px solid rgba(98,168,255,.18);border-radius:14px;background:linear-gradient(100deg,rgba(98,168,255,.06),rgba(17,26,32,.8));margin-top:22px}.deploy-banner h2{font-size:16px;margin:5px 0}.deploy-banner p{color:#899990;font-size:9px;margin:0}.deploy-banner code{font-size:8px}
 /* footer / modal */
 .site-footer{border-top:1px solid var(--line);padding:21px 0 28px;display:flex;align-items:center;justify-content:space-between;color:#576962;font-size:7px;letter-spacing:.1em;font-weight:800;margin-top:36px}.site-footer>div{display:flex;align-items:center;gap:8px}.site-footer img{width:24px}.site-footer b{font-size:10px;letter-spacing:.12em;color:#bdcbc2}.site-footer span{color:#64756c}.hidden{display:none!important}.modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.68);backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px}.modal{position:relative;width:min(480px,100%);background:#121c22;border:1px solid rgba(98,168,255,.2);border-radius:17px;padding:25px;box-shadow:0 30px 100px rgba(0,0,0,.5)}.close{position:absolute;right:16px;top:13px;background:transparent;color:#879990;border:0;font-size:24px}.modal>small{color:#8da58e;font-size:8px;letter-spacing:.16em;font-weight:900}.modal h2{font-size:23px;margin:6px 0}.modal>p{font-size:10px;color:#879990;line-height:1.7}.modal label{display:grid;gap:7px;color:#83968b;font-size:8px;letter-spacing:.13em;font-weight:900;margin-top:17px}.modal input{height:40px;border:1px solid var(--line2);background:#0b1216;color:var(--text);border-radius:7px;padding:0 11px;outline:0;font-size:10px;letter-spacing:0}.modal input:focus{border-color:rgba(98,168,255,.5)}.modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:22px}.error{font-size:9px;color:var(--red);margin-top:10px}.modal-hint{display:block;margin-top:18px;font-size:8px;color:#6b7b74;line-height:1.6}.toast{position:fixed;bottom:22px;right:24px;z-index:80;opacity:0;transform:translateY(10px);pointer-events:none;background:var(--lime);color:#071321;border-radius:8px;padding:10px 14px;font-size:10px;font-weight:900;box-shadow:0 10px 40px rgba(0,0,0,.4);transition:.22s}.toast.show{opacity:1;transform:translateY(0)}
+
+.mobile-section-head{margin-top:48px}
+.mobile-roadmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mobile-card{min-height:222px;padding:17px 18px 15px;border:1px dashed rgba(133,186,255,.25);border-radius:14px;background:linear-gradient(145deg,rgba(133,186,255,.055),#10191e);display:flex;flex-direction:column}
+.mobile-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.mobile-icon{width:37px;height:37px;border:1px solid rgba(133,186,255,.23);border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--blue);background:rgba(133,186,255,.08)}
+.android-icon{color:#8ed6a3;background:rgba(142,214,163,.08);border-color:rgba(142,214,163,.22)}
+.ios-icon{font-size:10px;color:#d9e3eb}
+.api-icon{font-size:8px;letter-spacing:.04em;color:var(--mint);border-color:rgba(72,213,238,.22);background:rgba(72,213,238,.07)}
+.planned-tag{font-size:7px;letter-spacing:.14em;font-weight:900;color:var(--amber);border:1px dashed rgba(242,196,119,.25);border-radius:5px;padding:5px 7px}
+.mobile-card>small{font-size:7px;letter-spacing:.14em;font-weight:900;color:#89a7cb}
+.mobile-card h3{font-size:15px;margin:6px 0 7px}
+.mobile-card p{font-size:9px;line-height:1.7;color:#899a92;margin:0 0 15px}
+.mobile-card footer{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;font-size:7px;letter-spacing:.1em;color:#6d8a7a;font-weight:900}
+.mobile-api-card{border-color:rgba(72,213,238,.24);background:linear-gradient(145deg,rgba(72,213,238,.055),#10191e)}
+.mobile-principle{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:12px 14px;border:1px solid rgba(72,213,238,.17);background:rgba(72,213,238,.035);border-radius:9px;color:#8da39a;font-size:9px;line-height:1.7}
+.mobile-principle b{flex:none;color:var(--mint);font-size:7px;letter-spacing:.12em}
+.mobile-release-gate{margin-top:15px;padding:14px 16px;border:1px solid rgba(242,196,119,.2);border-radius:11px;background:rgba(242,196,119,.045)}
+.mobile-release-gate b{font-size:8px;letter-spacing:.1em;color:var(--amber)}
+.mobile-release-gate p{font-size:9px;line-height:1.7;color:#a89c83;margin:6px 0 0}
+@media(max-width:950px){.mobile-roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.mobile-roadmap{grid-template-columns:1fr;gap:8px}.mobile-card{min-height:0}.mobile-principle{display:block}.mobile-principle b{display:block;margin-bottom:4px}}
+
 @media(max-width:1300px){.main{padding:0 30px}.topbar{margin:0 -30px;padding:0 30px}.hero-copy{padding-left:31px}.features{grid-template-columns:repeat(2,1fr)}.future-grid{grid-template-columns:repeat(3,1fr)}.archive-item{grid-template-columns:minmax(0,1.2fr) minmax(105px,.55fr) minmax(130px,.7fr) auto}}
 @media(max-width:950px){.sidebar{width:220px}.main{margin-left:220px;padding:0 22px}.topbar{margin:0 -22px;padding:0 22px}.hero{grid-template-columns:1fr}.hero-copy{padding:35px 30px 5px}.hero-art{min-height:330px}.core,.orbit{left:50%}.stats{grid-template-columns:repeat(2,1fr)}.publish-layout{grid-template-columns:1fr}.publish-aside{grid-template-columns:1fr 1fr}.latest-downloads{grid-template-columns:1fr}.security-grid{grid-template-columns:1fr}}
 @media(max-width:720px){.sidebar{width:auto;height:auto;inset:0 0 auto;padding:10px 15px 11px;display:flex;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--line);background:rgba(9,14,18,.96);backdrop-filter:blur(20px)}.brand{padding:0;gap:8px}.brand img{width:34px;height:34px}.brand b{font-size:13px}.brand small{font-size:7px;margin-top:5px}.side-label,.side-rule,.mini-release,.side-spacer,.side-note,.side-foot{display:none}.side-nav{margin-left:auto;display:flex;gap:3px}.nav-item{padding:8px 9px;gap:5px;font-size:0}.nav-item i{font-size:16px}.nav-item kbd{display:none}.main{margin:0;padding:62px 15px 0}.topbar{height:43px;position:relative;margin:0 -15px;padding:0 15px}.top-right{gap:7px}.verified{font-size:7px;padding:6px 8px}.gear{width:30px;height:30px}.tab{padding-top:22px}.hero{border-radius:17px;min-height:auto}.hero-copy{padding:28px 20px 0}.hero h1{font-size:39px;margin:20px 0 14px}.lead{font-size:11px}.hero-actions{gap:14px}.primary{font-size:9px;padding:11px 12px;gap:9px}.quiet{font-size:9px}.hero-meta{gap:10px;flex-wrap:wrap;font-size:8px;margin-top:22px}.hero-art{min-height:280px}.o1{width:175px;height:175px}.o2{width:250px;height:250px}.o3{width:320px;height:320px}.core{width:105px;height:105px}.telegram{top:11%;left:52%}.pc{left:4%;bottom:11%}.pairing{right:1%;bottom:8%}.art-caption{left:37%;font-size:6px}.stats{gap:7px;margin-bottom:42px}.stats article{min-height:97px;padding:13px}.stats b{font-size:24px}.stats small{font-size:7px}.section-head{display:block;margin:39px 0 15px}.section-head h2,.future-head h2{font-size:23px}.section-head>p{font-size:10px;margin-top:8px}.features{gap:8px}.features article{min-height:222px;padding:14px}.features h3{font-size:13px}.features p{font-size:9px}.features footer{left:14px;right:14px;font-size:6px}.compact{display:flex;align-items:end;flex-wrap:wrap}.segments{margin-top:14px}.guide{padding:16px}.steps{grid-template-columns:1fr}.steps li{padding:9px 0}.command-head,.command{grid-template-columns:130px 1fr 65px;gap:7px;padding:10px}.command{font-size:8px}.command code{font-size:8px}.command i{font-size:6px}.command-foot{font-size:8px}.security-grid article{grid-template-columns:21px 1fr}.security-grid article>small{grid-column:2;justify-self:start}.agreement{grid-template-columns:1fr;padding:18px;gap:10px;margin-top:42px}.agreement-columns{grid-template-columns:1fr;gap:6px}.page-intro{display:block;padding:9px 0 22px}.page-intro h1{font-size:39px}.page-intro aside{display:inline-block;margin-top:20px}.origin{align-items:flex-start;padding:15px;gap:12px}.origin>i{width:37px;height:37px}.origin h2{font-size:15px}.origin p{font-size:9px}.origin>b{font-size:6px;padding:4px 5px}.track{padding:14px;margin-bottom:12px}.track>header{align-items:flex-start}.track>header>div{gap:9px}.track>header>div>i{width:33px;height:33px}.track h2{font-size:14px}.track header p{font-size:8px}.track-current,.experimental{font-size:6px;padding:5px}.claude-flow{grid-template-columns:1fr;gap:7px}.claude-flow>span{transform:rotate(90deg)}.claude-flow>div{min-height:0}.future-head h2{font-size:23px}.future-grid{grid-template-columns:1fr 1fr;gap:7px}.future-grid article{min-height:200px;padding:12px 12px 38px}.future-grid h3{font-size:11px}.future-grid p{font-size:8px}.future-grid article>i{left:12px;font-size:5px}.principle{padding:15px;gap:10px}.principle h3{font-size:13px}.principle p{font-size:9px}.archive-toolbar{align-items:stretch}.search{flex-basis:100%}.filters{flex:1}.outline{white-space:nowrap}.archive-status{font-size:6px;flex-wrap:wrap}.archive-item{grid-template-columns:1fr auto;gap:8px;padding:11px}.archive-file{grid-column:1}.archive-platform{grid-column:1;font-size:7px;padding-left:44px}.archive-hash{grid-column:1;padding-left:44px}.archive-actions{grid-column:2;grid-row:1 / span 3;align-self:center;flex-direction:column}.mini-action{font-size:6px;padding:6px}.download-cards{grid-template-columns:1fr}.latest-downloads{padding:16px}.publish-step{padding:15px;grid-template-columns:27px 1fr;gap:10px}.publish-step h2{font-size:14px}.publish-step p{font-size:9px}.publish-aside{grid-template-columns:1fr}.deploy-banner{display:block;padding:17px}.deploy-banner .primary{margin-top:15px}.site-footer{gap:10px;flex-wrap:wrap}.site-footer>span{font-size:6px}.modal{padding:20px}.toast{right:15px;bottom:15px}}
@@ -84,24 +107,79 @@ body{background:radial-gradient(ellipse at 75% -15%,rgba(44,118,184,.12),transpa
   .language-toggle{min-width:37px}
   .nav-item{padding:7px 8px}
 }
+
+/* Mobile refinement for the existing layout: readable labels, safe touch targets and compact metadata. */
+.timeline.ten{grid-template-columns:repeat(10,minmax(130px,1fr));min-width:1420px}
+.timeline.eight{grid-template-columns:repeat(8,minmax(145px,1fr));min-width:1240px}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button,a,input{touch-action:manipulation}
+@media(min-width:951px){.download-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:950px) and (min-width:721px){.download-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+  .side-nav{margin-left:auto;display:flex;align-items:center;gap:4px;min-width:0}
+  .nav-item{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-width:54px;min-height:42px;padding:5px 4px;font-size:8px;line-height:1.05}
+  .nav-item i{width:auto;font-size:15px;line-height:1}
+  .nav-item .nav-label{display:block;max-width:70px;white-space:nowrap;font-size:8px;letter-spacing:0;line-height:1.1}
+  .nav-item kbd{display:none}
+  .repo-top-link{display:inline-flex;font-size:7px;padding:6px 7px;gap:4px;min-width:0;justify-content:center}
+  .repo-top-link b{font-size:11px}
+  .lead{font-size:13px;line-height:1.65}
+  .section-head>p{font-size:12px;line-height:1.6}
+  .features p{font-size:11px;line-height:1.55}
+  .features h3{font-size:14px}
+  .stats span{font-size:10px;line-height:1.4}
+  .track header p,.track-note{font-size:10px;line-height:1.6}
+  .future-grid p{font-size:10px;line-height:1.6}
+  .principle p{font-size:11px;line-height:1.6}
+  .file-meta{font-size:9px;line-height:1.45}
+  .archive-platform,.archive-hash{font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+  .archive-actions .mini-action{font-size:8px;min-height:34px}
+  .download-cards{grid-template-columns:1fr}
+  .site-footer>span{font-size:8px}
+}
+@media(max-width:390px){
+  .brand small{display:none}
+  .brand b{font-size:12px}
+  .side-nav{gap:2px}
+  .nav-item{min-width:48px;padding:5px 3px}
+  .nav-item .nav-label{font-size:7.5px}
+  .repo-top-link{font-size:0;padding:5px 7px;display:inline-flex}
+  .repo-top-link::before{content:"GH";font-size:8px;letter-spacing:.06em}
+  .repo-top-link b{display:none}
+  .hero h1{font-size:35px}
+  .search input{font-size:12px}
+  .filters button{font-size:9px;padding:8px 10px}
+  .mini-action{font-size:8px;padding:7px 9px}
+  .publish-step p{font-size:10px;line-height:1.7}
+  .features article{min-height:205px}
+  .future-grid article{min-height:180px}
+}
 </style>
   <script>
 window.NEXUSPC_DATA = {
-  "snapshot": "2026-11-30",
+  "snapshot": "2026-12-01",
   "current": {
     "windows": {
-      "version": "1.6.1",
+      "version": "1.7.0",
       "label": "Windows · ZCode",
       "status": "Source pre-release",
-      "sha256": "27b2e467c6e9de05d363e95717cfbb1a3266ab504ca46a9b9e16f513dffba5be",
-      "path": "archive/windows/releases/1.6.1/NexusPC_Windows_1.6.1_Source.zip"
+      "sha256": "426a5ba6ced745b36a2d1815bc25b386782608be161fd6721ceefdc609e63607",
+      "path": "archive/windows/releases/1.7.0/NexusPC_Windows_1.7.0_Source.zip"
     },
     "linux": {
-      "version": "0.5.0 Beta",
+      "version": "0.7.1 Beta",
       "label": "Linux",
       "status": "Beta · Source",
-      "sha256": "e59500b8c48ea74b6358195ff7eafe47cd09f3ebe71d40f91fbc7bd2d4331db4",
-      "path": "archive/linux/releases/0.5.0/NexusPC_Linux_0.5.0_Beta_Source.zip"
+      "sha256": "89953d93d1a3ac4856478e16c953b426b74871bed308e5cf48f58c88ebf5ca88",
+      "path": "archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Source.zip",
+      "releasePackage": {
+        "sha256": "7b5f7db2d5141c69dca69d311429d3dcaf4811868633d804520a2a1728ef9a64",
+        "path": "archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Release_Package.zip"
+      }
+    },
+    "protocolKit": {
+      "version": "0.2.1",
+      "status": "Contract draft · not production Relay"
     }
   },
   "archive": [
@@ -922,6 +1000,57 @@ window.NEXUSPC_DATA = {
       "localPath": "archive/windows/claude/NexusPC_Claude_MultiBuild_1_2_0_GUIRedesign.zip",
       "included": true,
       "createdAt": "2026-11-29T23:01:30+00:00"
+    },
+    {
+      "name": "NexusPC_Windows_1.7.0_Source.zip",
+      "family": "zcode",
+      "platform": "Windows / ZCode",
+      "bytes": 233411,
+      "entries": 92,
+      "sha256": "426a5ba6ced745b36a2d1815bc25b386782608be161fd6721ceefdc609e63607",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Windows_1.7.0_Source.zip"
+      ],
+      "repoPath": "website/archive/windows/releases/1.7.0/NexusPC_Windows_1.7.0_Source.zip",
+      "localPath": "archive/windows/releases/1.7.0/NexusPC_Windows_1.7.0_Source.zip",
+      "included": true,
+      "createdAt": "2026-12-01"
+    },
+    {
+      "name": "NexusPC_Linux_0.7.1_Source.zip",
+      "family": "linux",
+      "platform": "Linux",
+      "bytes": 122120,
+      "entries": 58,
+      "sha256": "89953d93d1a3ac4856478e16c953b426b74871bed308e5cf48f58c88ebf5ca88",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Linux_0.7.1_Source.zip"
+      ],
+      "repoPath": "website/archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Source.zip",
+      "localPath": "archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Source.zip",
+      "included": true,
+      "createdAt": "2026-12-01"
+    },
+    {
+      "name": "NexusPC_Linux_0.7.1_Release_Package.zip",
+      "family": "linux",
+      "platform": "Linux / Release package",
+      "bytes": 117962,
+      "entries": 3,
+      "sha256": "7b5f7db2d5141c69dca69d311429d3dcaf4811868633d804520a2a1728ef9a64",
+      "crc": "PASS",
+      "copies": 1,
+      "copyNames": [
+        "NexusPC_Linux_0.7.1_Release_Package.zip"
+      ],
+      "repoPath": "website/archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Release_Package.zip",
+      "localPath": "archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Release_Package.zip",
+      "included": true,
+      "createdAt": "2026-12-01"
     }
   ],
   "github": {
@@ -941,22 +1070,22 @@ window.NEXUSPC_DATA = {
     </a>
     <div class="side-label">PROJECT WORKSPACE</div>
     <nav class="side-nav" aria-label="Основная навигация">
-      <button class="nav-item active" data-tab="docs"><i>⌂</i> Документация <kbd>01</kbd></button>
-      <button class="nav-item" data-tab="roadmap"><i>⌁</i> История и roadmap <kbd>02</kbd></button>
-      <button class="nav-item" data-tab="archive"><i>▤</i> Архивы и релизы <kbd>03</kbd></button>
+      <button class="nav-item active" data-tab="docs" aria-label="Документация"><i aria-hidden="true">⌂</i><span class="nav-label">Документация</span><kbd>01</kbd></button>
+      <button class="nav-item" data-tab="roadmap" aria-label="История и дорожная карта"><i aria-hidden="true">⌁</i><span class="nav-label">История</span><kbd>02</kbd></button>
+      <button class="nav-item" data-tab="archive" aria-label="Архивы и релизы"><i aria-hidden="true">▤</i><span class="nav-label">Архивы</span><kbd>03</kbd></button>
     </nav>
     <div class="side-rule"></div>
     <div class="side-label">LATEST SOURCE BUILDS</div>
-    <button class="mini-release" data-tab="archive"><span><b>Windows 1.6.1</b><small>ZCode · source pre-release</small></span><em>↗</em></button>
-    <button class="mini-release" data-tab="archive"><span><b>Linux 0.5.0 Beta</b><small>CLI + Qt6 source</small></span><em>↗</em></button>
+    <button class="mini-release" data-tab="archive"><span><b>Windows 1.7.0</b><small>ZCode · source pre-release</small></span><em>↗</em></button>
+    <button class="mini-release" data-tab="archive"><span><b>Linux 0.7.1 Beta</b><small>latest source package</small></span><em>↗</em></button>
     <div class="side-spacer"></div>
-    <div class="side-note"><div><i class="live-dot"></i> PROJECT SNAPSHOT</div><b>30 NOV 2026</b><p>История восстановлена по найденным ZIP, CHANGELOG и отчётам проверки.</p></div>
+    <div class="side-note"><div><i class="live-dot"></i> PROJECT SNAPSHOT</div><b>01 DEC 2026</b><p>История восстановлена по найденным ZIP, CHANGELOG и отчётам проверки.</p></div>
     <div class="side-foot"><span>PUBLIC REPOSITORY / PUBLIC DOCS</span><span>v1.0</span></div>
   </aside>
   <main class="main">
     <header class="topbar">
       <div class="crumb"><span>NEXUSPC</span><b>/</b><strong id="top-title">DOCUMENTATION</strong></div>
-      <div class="top-right"><span class="verified"><i></i> ARCHIVE VERIFIED · 30 NOV 2026</span><a class="repo-top-link" href="https://github.com/DLAutyba/NexusPC" target="_blank" rel="noopener noreferrer">GitHub Repository <b>↗</b></a><button type="button" class="language-toggle" id="language-toggle" aria-label="Switch language">EN</button></div>
+      <div class="top-right"><span class="verified"><i></i> ARCHIVE VERIFIED · 01 DEC 2026</span><a class="repo-top-link" aria-label="Open NexusPC GitHub repository" title="GitHub repository" href="https://github.com/DLAutyba/NexusPC" target="_blank" rel="noopener noreferrer">GitHub Repository <b>↗</b></a><button type="button" class="language-toggle" id="language-toggle" aria-label="Switch language">EN</button></div>
     </header>
     <section class="tab active" id="tab-docs" data-title="DOCUMENTATION">
       <div class="hero">
@@ -977,10 +1106,10 @@ window.NEXUSPC_DATA = {
         </div>
       </div>
       <div class="stats">
-        <article><small>UNIQUE ZIP CONTENTS</small><b id="stat-unique">47</b><span>уникальных опубликованных ZIP</span><i>▤</i></article>
-        <article><small>WINDOWS SOURCE</small><b>1.6.1</b><span>ZCode · source pre-release</span><i>▣</i></article>
-        <article><small>LINUX SOURCE</small><b>0.5.0</b><span>Beta · current snapshot</span><i>⌁</i></article>
-        <article><small>PLATFORM TRACKS</small><b>02</b><span>Windows + Linux</span><i>∞</i></article>
+        <article><small>UNIQUE ZIP CONTENTS</small><b id="stat-unique">50</b><span>уникальных опубликованных ZIP</span><i>▤</i></article>
+        <article><small>WINDOWS SOURCE</small><b>1.7.0</b><span>ZCode · source pre-release</span><i>▣</i></article>
+        <article><small>LINUX SOURCE</small><b>0.7.1</b><span>Beta · current source</span><i>⌁</i></article>
+        <article><small>PLATFORM TRACKS</small><b>0.2.1</b><span>Protocol Kit · contract draft</span><i>∞</i></article>
       </div>
       <div class="section-head"><div><small>01 / PRODUCT OVERVIEW</small><h2>Что такое NexusPC</h2></div><p>Не удалённый терминал и не универсальный shell. Это ограниченный набор управляемых функций, привязанных к авторизованному Telegram-пользователю.</p></div>
       <div class="features">
@@ -989,35 +1118,57 @@ window.NEXUSPC_DATA = {
         <article><i class="feature-icon blue">▣</i><small>03 / DIAGNOSTICS</small><h3>Диагностика и уведомления</h3><p>Статус соединения, безопасные диагностические сведения и оповещения о выбранных системных событиях.</p><footer>ALERTS / LOGS <b>↗</b></footer></article>
         <article><i class="feature-icon amber">⛨</i><small>04 / SAFETY</small><h3>Ограниченные действия</h3><p>Опасные системные действия требуют отдельного подтверждения. Произвольное выполнение команд не является частью проекта.</p><footer>ALLOWLIST / CONFIRMATION <b>↗</b></footer></article>
       </div>
-      <div class="section-head compact"><div><small>02 / QUICK START</small><h2>Инструкции по платформам</h2></div><p>Архивы содержат исходный код. Для запуска нужно собрать приложение на целевой ОС и настроить тестового Telegram-бота.</p></div>
-      <div class="segments"><button class="segment active" data-guide="windows">Windows 1.6.1</button><button class="segment" data-guide="linux">Linux 0.5.0 Beta</button></div>
+      <div class="section-head mobile-section-head"><div><small>02 / MOBILE CLIENTS · PLANNED</small><h2>Android и iOS: управление в кармане</h2></div><p>Android/iOS планируются после Linux Relay 1.5.0 и Windows Relay client 2.0.0. Сейчас мобильные приложения ещё не реализованы и сборки не выпущены.</p></div>
+      <div class="mobile-roadmap">
+        <article class="mobile-card">
+          <div class="mobile-card-top"><span class="mobile-icon android-icon">A</span><span class="planned-tag">PLANNED</span></div>
+          <small>ANDROID · TARGET 1.0.0</small><h3>Android client</h3>
+          <p>Панель для списка ПК, состояния CPU/RAM/GPU, температуры, дисков, истории уведомлений и подтверждения ограниченных действий.</p>
+          <footer>APK FIRST · GOOGLE PLAY LATER</footer>
+        </article>
+        <article class="mobile-card">
+          <div class="mobile-card-top"><span class="mobile-icon ios-icon">iOS</span><span class="planned-tag">PLANNED</span></div>
+          <small>IOS · TARGET 1.0.0</small><h3>iPhone client</h3>
+          <p>Тот же набор функций через общий API, системное хранение ключей в Keychain и push-уведомления через APNs.</p>
+          <footer>TESTFLIGHT · APP STORE RELEASE</footer>
+        </article>
+        <article class="mobile-card mobile-api-card">
+          <div class="mobile-card-top"><span class="mobile-icon api-icon">API</span><span class="planned-tag">DEPENDENCY</span></div>
+          <small>SHARED CONTROL API</small><h3>Один контракт для всех клиентов</h3>
+          <p>Сначала Linux проходит Relay/multi-device этапы 1.1.0–1.5.0, затем Windows подключается как Relay client в 2.0.0. После этого можно фиксировать общий мобильный API.</p>
+          <footer>NO BOT TOKEN IN MOBILE APP</footer>
+        </article>
+      </div>
+      <div class="mobile-principle"><b>SECURITY GATE</b><span>HTTPS/TLS · уникальные ключи на устройство · QR/одноразовое сопряжение · revoke/rotation · подтверждение критичных действий · никаких произвольных команд</span></div>
+      <div class="section-head compact"><div><small>03 / QUICK START</small><h2>Инструкции по платформам</h2></div><p>Архивы содержат исходный код. Для запуска нужно собрать приложение на целевой ОС и настроить тестового Telegram-бота.</p></div>
+      <div class="segments"><button class="segment active" data-guide="windows">Windows 1.7.0</button><button class="segment" data-guide="linux">Linux 0.7.1 Beta</button></div>
       <div class="guide" id="guide-windows">
         <div class="guide-title"><i>01</i><div><small>WINDOWS / ZCODE</small><h3>Сборка и первый запуск</h3><p>Исходный проект C++20 / Win32. Пакет не содержит готового EXE.</p></div></div>
         <ol class="steps">
-          <li><b>Скачай исходный ZIP</b><p>Используй `NexusPC_Windows_1.6.1_Source.zip` из вкладки архивов. Распакуй в отдельную папку, путь желательно без спецсимволов.</p></li>
+          <li><b>Скачай исходный ZIP</b><p>Используй `NexusPC_Windows_1.7.0_Source.zip` из вкладки архивов. Распакуй в отдельную папку, путь желательно без спецсимволов.</p></li>
           <li><b>Подготовь Windows toolchain</b><p>Нужны CMake, C++ toolchain и Windows SDK. В проекте есть `build.bat` и инструкция `BUILD_WINDOWS_RU.md`.</p></li>
           <li><b>Собери Release</b><p>Открой терминал в корне проекта и запусти команду ниже. Не запускай параллельно другой polling-агент с тем же Bot Token.</p><div class="code-row"><code>build.bat mingw -Clean</code><button data-copy="build.bat mingw -Clean">COPY</button></div></li>
           <li><b>Создай отдельного тестового бота</b><p>Получи Bot Token через BotFather. Не вставляй токен в публичный GitHub, README или диагностические отчёты.</p></li>
           <li><b>Настрой pairing и проверь</b><p>Запусти приложение, внеси токен в интерфейсе, выполни сопряжение и проверь сначала безопасные команды `/status`, `/resources`, `/device`.</p></li>
           <li><b>Проверь автозапуск</b><p>Он работает после входа пользователя в Windows. Уведомление Online требует pairing, включённой настройки уведомлений и доступа к сети.</p></li>
         </ol>
-        <div class="notice"><b>Проверено не полностью:</b> Windows 1.6.1 прошла статический аудит 30/30, но native build, GUI runtime, installer и live Telegram E2E в проверочной среде не выполнялись.</div>
+        <div class="notice"><b>Проверено не полностью:</b> Статические проверки: metadata/report 12/12, regression 34/34, log rotation 5/5, monitoring/UI 18/18. Нативные MSVC/MinGW-сборки, установщик, GUI runtime, DPI/tray lifecycle и live Telegram E2E ещё не проверены.</div>
         <div class="guide-foot">SOURCE ONLY · WINDOWS 10/11 x64 TARGET · TEST WITH A SEPARATE BOT</div>
       </div>
       <div class="guide hidden" id="guide-linux">
-        <div class="guide-title"><i class="mint-number">02</i><div><small>LINUX / C++ CLI + OPTIONAL QT6 GUI</small><h3>Установка на CachyOS / Arch Linux</h3><p>Linux 0.5.0 Beta. Агент и GUI имеют независимые механизмы автозапуска.</p></div></div>
+        <div class="guide-title"><i class="mint-number">02</i><div><small>LINUX / C++ CLI + OPTIONAL QT6 GUI</small><h3>Установка на CachyOS / Arch Linux</h3><p>Linux 0.7.1 Beta. Токен переносится в Secret Service; GUI остаётся отдельной необязательной частью.</p></div></div>
         <ol class="steps">
-          <li><b>Скачай и распакуй ZIP</b><p>Используй `NexusPC_Linux_0.5.0_Beta_Source.zip`. Распакуй проект в отдельный каталог.</p></li>
-          <li><b>Открой терминал в корне</b><p>Убедись, что установлены компилятор C++, CMake, curl development files, systemd user session и Qt6 Widgets для GUI.</p></li>
+          <li><b>Скачай и распакуй ZIP</b><p>Используй `NexusPC_Linux_0.7.1_Source.zip` и распакуй проект в отдельный каталог.</p></li>
+          <li><b>Открой терминал в корне</b><p>Убедись, что установлены компилятор C++, CMake, curl development files, libsecret development files и systemd user session. Qt6 Widgets нужны только для сборки GUI.</p></li>
           <li><b>Запусти установщик из исходников</b><div class="code-row"><code>bash linux/scripts/install-from-source.sh</code><button data-copy="bash linux/scripts/install-from-source.sh">COPY</button></div><p>Скрипт проверяет зависимости, собирает проект и запускает тесты перед установкой.</p></li>
           <li><b>Настрой Telegram</b><p>Введи токен отдельного тестового бота и Telegram User ID через интерфейс. Не передавай секрет через аргументы командной строки.</p></li>
           <li><b>Включи автозапуск отдельно</b><p>В настройках выбери автозапуск Telegram-агента через user systemd и GUI через XDG Autostart. Это два независимых переключателя.</p></li>
           <li><b>Проверь журнал</b><p>Используй «Журнал агента» или `journalctl --user -u nexuspc-control.service`. Online/Offline уведомления дополнительно включаются на вкладке Telegram.</p></li>
         </ol>
-        <div class="notice"><b>Ограничение:</b> CLI собран и проверен. Qt6 GUI не компилировался в исходной release-среде. Токен хранится в config.json с правами 0600 в каталоге 0700, но не зашифрован.</div>
+        <div class="notice"><b>Ограничение проверки:</b> CTest 2/2, CLI smoke и 130 static/source checks прошли. Production libsecret backend, реальный GNOME Keyring/KDE Wallet D-Bus runtime, Qt6 GUI и live Telegram E2E не проверены. Миграция 0.7.0 выполняет read-back и exact compare; plaintext fallback отсутствует.</div>
         <div class="guide-foot">BETA SOURCE · SYSTEMD USER SESSION · GUI NEEDS QT6 WIDGETS</div>
       </div>
-      <div class="section-head"><div><small>03 / COMMAND SURFACE</small><h2>Функции Telegram</h2></div><p>Набор команд и доступность отдельных возможностей различаются между выпусками. Таблица отражает общий контракт последних веток, а не гарантирует присутствие каждой команды в каждом snapshot.</p></div>
+      <div class="section-head"><div><small>04 / COMMAND SURFACE</small><h2>Функции Telegram</h2></div><p>Набор команд и доступность отдельных возможностей различаются между выпусками. Таблица отражает общий контракт последних веток, а не гарантирует присутствие каждой команды в каждом snapshot.</p></div>
       <div class="commands">
         <div class="command-head"><span>COMMAND / AREA</span><span>НАЗНАЧЕНИЕ</span><span>КАТЕГОРИЯ</span></div>
         <div class="command"><code>/status</code><span>Состояние агента и подключение</span><i>STATUS</i></div>
@@ -1031,7 +1182,7 @@ window.NEXUSPC_DATA = {
         <div class="command"><code>/cancel</code><span>Отмена собственного ожидающего действия, где поддерживается</span><i>CONTROL</i></div>
         <div class="command-foot">Список носит справочный характер. Реальные команды смотри в CHANGELOG/README выбранного ZIP. Не используй его как гарантию совместимости между версиями.</div>
       </div>
-      <div class="section-head"><div><small>04 / SECURITY MODEL</small><h2>Границы безопасности</h2></div><p>Система строится вокруг явного сопряжения, списка разрешённых действий и одного владельца Telegram polling на каждый Bot Token.</p></div>
+      <div class="section-head"><div><small>05 / SECURITY MODEL</small><h2>Границы безопасности</h2></div><p>Система строится вокруг явного сопряжения, списка разрешённых действий и одного владельца Telegram polling на каждый Bot Token.</p></div>
       <div class="security-grid">
         <article><b>01</b><div><h3>Только Telegram Bot API</h3><p>Проект использует bot token и Bot API. Он не импортирует пользовательские MTProto-сессии, cookies или Telegram Desktop `tdata`.</p></div><small>DESIGN BOUNDARY</small></article>
         <article><b>02</b><div><h3>Один авторизованный пользователь</h3><p>Pairing связывает установку с конкретным Telegram-пользователем. Критичные callback требуют проверки владельца и подтверждения.</p></div><small>PAIRING</small></article>
@@ -1040,28 +1191,33 @@ window.NEXUSPC_DATA = {
         <article><b>05</b><div><h3>Не публикуй секреты</h3><p>Не загружай config.json, Bot Token, Telegram ID, пользовательские логи, скриншоты или тестовые данные в открытый репозиторий.</p></div><small class="warn">PUBLIC REPO RISK</small></article>
         <article><b>06</b><div><h3>Не путай статический аудит с тестом</h3><p>Проверка исходников и CRC не доказывают, что GUI собран, приложение запускается или Telegram E2E пройден.</p></div><small>RELEASE QUALITY</small></article>
       </div>
-      <div class="section-head"><div><small>05 / ENGINEERING NOTES</small><h2>Отчёты и первоисточники</h2></div><p>Ключевые документы из архива проекта. Они содержат детали проверок, найденные дефекты, ограничения и следующие технические этапы.</p></div>
+      <div class="section-head"><div><small>06 / ENGINEERING NOTES</small><h2>Отчёты и первоисточники</h2></div><p>Ключевые документы из архива проекта. Они содержат детали проверок, найденные дефекты, ограничения и следующие технические этапы.</p></div>
       <div class="report-library">
+        <a href="docs/reports/NexusPC_Status_2026-12-01_RU.md"><small>STATUS · 01 DEC 2026</small><b>Текущее состояние веток</b><span>Windows 1.7.0, Linux 0.7.1 и Protocol Kit 0.2.1 с честными ограничениями проверки ↗</span></a>
+        <a href="docs/reports/NexusPC_Release_Plan_2026-12-01_RU.md"><small>RELEASE PLAN</small><b>План следующих обновлений</b><span>Windows, Linux, Protocol Kit и этапы Relay без фиктивных дат релиза ↗</span></a>
+        <a href="docs/reports/NexusPC_Roadmap_2026-12-01_RU.md"><small>ROADMAP</small><b>Полная дорожная карта</b><span>Multi-device Relay, Windows client и мобильные клиенты Android/iOS/macOS ↗</span></a>
+        <a href="docs/reports/NexusPC_Source_Review_2026-12-01_RU.md"><small>SOURCE REVIEW</small><b>Проверка исходников</b><span>Что проверено статически и что ещё требует native/runtime тестирования ↗</span></a>
         <a href="docs/reports/NexusPC_AUDIT_AND_ROADMAP_RU.md"><small>BASELINE AUDIT</small><b>Аудит Windows 1.5.5 и Linux 0.3.1</b><span>Сравнение версий, lineage, ограничения и план обновлений ↗</span></a>
         <a href="docs/reports/NexusPC_Linux_0.5.0_Validation_RU.md"><small>LINUX 0.5.0</small><b>Validation report</b><span>Проверки CLI, systemd, XDG Autostart и известные ограничения ↗</span></a>
         <a href="docs/reports/NexusPC_ZCode_TechnicalReview.md"><small>ZCODE ENGINEERING</small><b>Технический разбор ZCode</b><span>Жизненный цикл окна, потоки, pairing, тесты и безопасность ↗</span></a>
         <a href="docs/reports/NexusPC_Second_Audit_Report_2026-11-29.md"><small>RELEASE QUALITY</small><b>Повторный аудит</b><span>Дополнительные дефекты и результаты повторной проверки ↗</span></a>
-        <a href="docs/reports/NexusPC_Next_Update_Roadmap_RU.md"><small>NEXT RELEASES</small><b>План следующих обновлений</b><span>Linux 0.6.0 → 1.0.0, Relay и Windows 2.0.0 ↗</span></a>
+        <a href="docs/reports/NexusPC_Next_Update_Roadmap_RU.md"><small>ARCHIVED ROADMAP</small><b>Исторический план обновлений</b><span>Ранняя версия плана до Linux 0.7.1; актуальная дорожная карта находится выше ↗</span></a>
         <a href="docs/reports/MULTI_DEVICE_ROADMAP_RU.md"><small>MULTI-DEVICE</small><b>Архитектура Relay</b><span>Устройства, ключи, адресация команд, revoke и критерии готовности ↗</span></a>
+        <a href="docs/reports/NexusPC_Mobile_Clients_Roadmap_RU.md"><small>MOBILE CLIENTS</small><b>Android и iOS: план мобильных клиентов</b><span>Relay gate Linux 1.5.0 / Windows 2.0.0, функции и модель безопасности ↗</span></a>
       </div>
       <div class="agreement">
-        <div class="agreement-symbol">§</div><div><small>LICENSE / PROJECT AGREEMENT</small><h2>Лицензия и условия использования</h2><p>В проверенных пакетах Windows 1.6.1 и Linux 0.5.0 присутствует файл MIT LICENSE. Для конкретного ZIP юридически значимым остаётся именно текст LICENSE внутри него. Этот раздел кратко объясняет условия, а не заменяет лицензию.</p>
+        <div class="agreement-symbol">§</div><div><small>LICENSE / PROJECT AGREEMENT</small><h2>Лицензия и условия использования</h2><p>В проверенных пакетах Windows 1.7.0 и Linux 0.7.1 присутствует файл MIT LICENSE. Для конкретного ZIP юридически значимым остаётся именно текст LICENSE внутри него. Этот раздел кратко объясняет условия, а не заменяет лицензию.</p>
           <div class="agreement-columns"><div><b>Что разрешает MIT</b><p>Использовать, копировать, изменять, объединять, публиковать, распространять, сублицензировать и продавать копии ПО при сохранении уведомления об авторских правах и текста лицензии.</p></div><div><b>Что важно понимать</b><p>ПО предоставляется «AS IS», без гарантий. Авторы не несут ответственности в пределах, описанных лицензией. Пользователь отвечает за безопасную настройку, защиту токенов и соблюдение законов.</p></div></div>
-          <a href="archive/windows/releases/1.6.1/NexusPC_Windows_1.6.1_Source.zip" download>Windows 1.6.1 source + LICENSE ↗</a><span> · </span><a href="archive/linux/releases/0.5.0/NexusPC_Linux_0.5.0_Beta_Source.zip" download>Linux 0.5.0 source + LICENSE ↗</a>
+          <a href="archive/windows/releases/1.7.0/NexusPC_Windows_1.7.0_Source.zip" download>Windows 1.7.0 source + LICENSE ↗</a><span> · </span><a href="archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Source.zip" download>Linux 0.7.1 source + LICENSE ↗</a>
         </div>
       </div>
-      <div class="end-note"><span>NEXUSPC / PROJECT KNOWLEDGE BASE</span><span>NEXUSPC PROJECT HUB · 30 NOV 2026</span></div>
+      <div class="end-note"><span>NEXUSPC / PROJECT KNOWLEDGE BASE</span><span>NEXUSPC PROJECT HUB · 01 DEC 2026</span></div>
     </section>
 <section class="tab" id="tab-roadmap" data-title="HISTORY / ROADMAP">
- <div class="page-intro"><div><div class="eyebrow"><i></i> RELEASE LINEAGE / ARCHITECTURE</div><h1>Не просто версии.<br><em>История решений.</em></h1><p>Ветки развивались параллельно. Здесь показано происхождение по архивам и CHANGELOG, а не выдуманная линейная нумерация.</p></div><aside><small>HISTORY RANGE</small><b>28.11 → 30.11</b><span>2026 · ARCHIVE SNAPSHOT</span></aside></div>
+ <div class="page-intro"><div><div class="eyebrow"><i></i> RELEASE LINEAGE / ARCHITECTURE</div><h1>Не просто версии.<br><em>История решений.</em></h1><p>Ветки развивались параллельно. Здесь показано происхождение по архивам и CHANGELOG, а не выдуманная линейная нумерация.</p></div><aside><small>HISTORY RANGE</small><b>28.11 → 01.12</b><span>2026 · ARCHIVE SNAPSHOT</span></aside></div>
  <div class="legend"><span><i class="lime-dot"></i>ZCode / Windows</span><span><i class="blue-dot"></i>Claude / Windows</span><span><i class="mint-dot"></i>Linux</span><span><i class="dash-dot"></i>Planned / not implemented</span></div>
  <div class="origin"><i>N</i><div><small>28 NOV 2026 · EARLIEST FOUND SNAPSHOT</small><h2>NexusPC_Project.zip</h2><p>Исходный Windows C++20 / Win32 проект. Версия в названии отсутствует — номер 1.0.0 не присваиваем.</p></div><b>ORIGIN</b></div><div class="branch-label">THE PROJECT DIVERGES INTO SEPARATE IMPLEMENTATIONS <i></i></div>
- <article class="track win-track"><header><div><i>▣</i><div><small>TRACK A / WINDOWS</small><h2>ZCode implementation</h2><p>Direct2D / DirectWrite · Win32 · Windows 10/11 x64</p></div></div><b class="track-current">CURRENT <em>1.6.1</em></b></header><div class="timeline-wrap"><div class="timeline nine">
+ <article class="track win-track"><header><div><i>▣</i><div><small>TRACK A / WINDOWS</small><h2>ZCode implementation</h2><p>Direct2D / DirectWrite · Win32 · Windows 10/11 x64</p></div></div><b class="track-current">CURRENT <em>1.7.0</em></b></header><div class="timeline-wrap"><div class="timeline ten">
   <article><small>REVIEWED</small><b>1.2.1</b><p>Аудированная база ZCode. Исправления lifecycle, pairing и тестового контура.</p><i>ZCODE AUDITED</i></article>
   <article><small>UI SERIES</small><b>1.2.2 → 1.2.8</b><p>MultiBuild, hotfix, audit fixes и обновление Dashboard.</p><i>MULTIBUILD</i></article>
   <article><small>29 NOV</small><b>1.2.9</b><p>Карточки, типографика, статусные поверхности и размеры окна.</p><i>IMBA DASHBOARD</i></article>
@@ -1070,31 +1226,44 @@ window.NEXUSPC_DATA = {
   <article><small>BASELINE RESET</small><b>1.5.0</b><p>Основа 1.3.0 с выборочно перенесённой диагностикой из 1.4.0.</p><i>WINDOWS SOURCE</i></article>
   <article><small>PATCH</small><b>1.5.5</b><p>Открытие папки логов, копирование Installation ID, обновление User-Agent.</p><i>MINOR UPDATE</i></article>
   <article><small>RELIABILITY</small><b>1.6.0</b><p>Online notification retry, проверка Telegram, release packaging.</p><i>LIFECYCLE</i></article>
-  <article class="current"><small>CURRENT SOURCE</small><b>1.6.1</b><p>Компактное Telegram-меню из пяти разделов, вложенная навигация и Back.</p><i>LATEST · 204 KB</i></article>
+  <article><small>PREVIOUS SOURCE</small><b>1.6.1</b><p>Компактное Telegram-меню из пяти разделов, вложенная навигация и Back.</p><i>ARCHIVED · 204 KB</i></article><article class="current"><small>CURRENT SOURCE</small><b>1.7.0</b><p>Redacted support report, log rotation fixes and refreshed source metadata. Native build/runtime still require validation.</p><i>PRE-RELEASE · 228 KB</i></article>
  </div></div><div class="track-note"><b>ВАЖНО:</b> 1.5.0 не является буквальным наследником всех исходников 1.4.0. Это подтверждено аудитом и README текущего 1.6.1.</div></article>
  <article class="track claude-track"><header><div><i>◈</i><div><small>TRACK B / WINDOWS</small><h2>Claude implementation</h2><p>Отдельная реализация · собственные исходники и UI</p></div></div><b class="experimental">EXPERIMENTAL</b></header><div class="claude-flow"><div><small>PARALLEL SERIES</small><b>1.1.1 → 1.1.8</b><p>MultiBuild: исправления интерфейса, потоков, сборки и UX.</p></div><span>→</span><div><small>GUI REDESIGN</small><b>1.2.0 ImbaUI</b><p>Вертикальная навигация, карточный Dashboard, адаптивная раскладка и DPI.</p></div><span>→</span><div class="dashed"><small>PARALLEL PROTOTYPE</small><b>GUI Redesign</b><p>Экспериментальная переработка Win32 GUI. Не замена ZCode 1.6.1.</p></div></div></article>
- <article class="track linux-track"><header><div><i>⌁</i><div><small>TRACK C / LINUX</small><h2>Independent Linux implementation</h2><p>C++20 CLI agent · optional Qt6 GUI · systemd user service</p></div></div><b class="track-current mint-current">CURRENT <em>0.5.0 Beta</em></b></header><div class="timeline-wrap"><div class="timeline seven">
+ <article class="track linux-track"><header><div><i>⌁</i><div><small>TRACK C / LINUX</small><h2>Independent Linux implementation</h2><p>C++20 CLI agent · optional Qt6 GUI · systemd user service</p></div></div><b class="track-current mint-current">CURRENT <em>0.7.1 Beta</em></b></header><div class="timeline-wrap"><div class="timeline eight">
   <article><small>ALPHA</small><b>0.1.0</b><p>Первый Linux source snapshot; отдельно есть Debian 13 x86-64 bundle.</p><i>CLI FOUNDATION</i></article>
   <article><small>ALPHA</small><b>0.2.0</b><p>Qt6 GUI, Dashboard, настройки, процессы и security audit.</p><i>QT6 GUI</i></article>
   <article><small>BETA</small><b>0.3.0</b><p>Network, resource alerts и lifecycle notifications.</p><i>CORE FEATURES</i></article>
   <article><small>BETA</small><b>0.3.1</b><p>Настройки GUI, темы, частота обновления и завершение агента.</p><i>GUI SETTINGS</i></article>
   <article><small>BETA</small><b>0.4.0</b><p>Единый lifecycle между GUI и systemd, диагностика и installer.</p><i>SYSTEMD CONTROL</i></article>
   <article><small>HOTFIX</small><b>0.4.2 + HF1</b><p>Компактное Telegram-меню; hotfix исправляет недостающие объявления systemd state.</p><i>MENU / FIX</i></article>
-  <article class="current mint-current-node"><small>CURRENT SOURCE</small><b>0.5.0 Beta</b><p>Автозапуск агента и GUI независимо, журнал агента, диагностика HTTP 409.</p><i>LATEST · 92 KB</i></article>
- </div></div><div class="track-note"><b>ТЕХНИЧЕСКОЕ ОГРАНИЧЕНИЕ:</b> Linux 0.5.0 CLI собирался и тестировался. Qt6 GUI не компилировался в исходной release-среде; токен пока хранится в JSON без шифрования.</div></article>
+  <article><small>PREVIOUS BETA</small><b>0.5.0 Beta</b><p>Автозапуск агента и GUI независимо, журнал агента, диагностика HTTP 409.</p><i>ARCHIVED · 92 KB</i></article><article class="current mint-current-node"><small>CURRENT SOURCE</small><b>0.7.1 Beta</b><p>Secret Service via libsecret, safe token migration and privacy-safe --doctor checks.</p><i>BETA · 119 KB</i></article>
+ </div></div><div class="track-note"><b>ТЕХНИЧЕСКОЕ ОГРАНИЧЕНИЕ:</b> 0.7.1 остаётся Beta. Статические проверки и CLI smoke не заменяют production libsecret build, реальные D-Bus/keyring тесты, Qt6 GUI runtime и Telegram E2E. Secret Service migration не создаёт plaintext fallback.</div></article>
  <div class="future-head"><div><small>NEXT / NOT YET IMPLEMENTED</small><h2>Куда проект движется</h2><p>Дорожная карта — план, а не список уже существующих функций.</p></div><b>PLANNED</b></div>
- <div class="future-grid"><article><small>LINUX 0.6.0</small><h3>Device identity & settings</h3><p>Installation ID NXC-, единая карточка устройства, polish настроек и проверка systemd без подвисания GUI.</p><i>PLANNED</i></article><article><small>LINUX 0.7.x</small><h3>Secret Service / KWallet</h3><p>Перенос Bot Token в системное хранилище секретов с миграцией и безопасным fallback.</p><i>PLANNED</i></article><article><small>LINUX 0.8.x → 1.0.0</small><h3>Stabilization</h3><p>Сборки Qt6, CachyOS/KDE runtime, установка/обновление, Telegram E2E и функциональный паритет.</p><i>PLANNED</i></article><article class="relay"><small>LINUX 1.5.0</small><h3>Первая фаза Relay</h3><p>Единый Telegram ingress, реестр устройств, исходящие TLS-соединения, адресация команд, pairing и revoke. Сначала Linux-узлы.</p><i>ARCHITECTURE MILESTONE</i></article><article class="relay"><small>WINDOWS 2.0.0</small><h3>Windows Relay client</h3><p>Подключение Windows-агента к тому же Relay-протоколу после Linux-фазы.</p><i>ARCHITECTURE MILESTONE</i></article><article><small>WINDOWS + LINUX</small><h3>Application language switch</h3><p>Настройка RU/EN в интерфейсах приложений и Telegram-ответах с сохранением выбора пользователя.</p><i>PLANNED · LOCALIZATION</i></article></div>
+ <div class="future-grid">
+  <article><small>WINDOWS 1.8.0</small><h3>Regression & diagnostics</h3><p>Закрыть регрессии DPAPI, pairing, polling, tray, autostart, DPI, логирования и безопасного support report. Нужны MSVC/MinGW build и Windows runtime.</p><i>PLANNED</i></article>
+  <article><small>WINDOWS 1.9.0</small><h3>Pre-Relay hardening</h3><p>Зафиксировать границу local agent, allowlisted capabilities и transport adapter. Relay в эту версию не входит.</p><i>PLANNED</i></article>
+  <article><small>LINUX 0.8.0</small><h3>Keyring & Qt6 verification</h3><p>Production libsecret build, GNOME Keyring/KDE Wallet D-Bus runtime, безопасная миграция и реальная сборка Qt6 GUI.</p><i>PLANNED</i></article>
+  <article><small>LINUX 0.9.0 → 1.0.0</small><h3>RC → stable single-node</h3><p>Installer lifecycle, systemd/XDG, recovery, desktop runtime, Telegram E2E и полный acceptance checklist до stable.</p><i>PLANNED</i></article>
+  <article><small>PROTOCOL KIT 0.3</small><h3>Transport decision</h3><p>Сравнить WebSocket и gRPC на одинаковом mock workflow. Зафиксировать ADR, TLS identity, auth handshake, framing, replay и key rotation.</p><i>CONTRACT DRAFT</i></article>
+  <article><small>PROTOCOL KIT 0.4</small><h3>Local mock Relay</h3><p>Два тестовых клиента, pairing challenge/proof, одноразовое потребление кода, ACL, revoke, reconnect и негативные проверки.</p><i>NO PRODUCTION RELAY</i></article>
+  <article class="relay"><small>LINUX 1.1.0 → 1.5.0</small><h3>Multi-device Relay</h3><p>Центральный Telegram ingress, реестр устройств, outbound TLS, per-device pairing, ACL, revoke, audit и multi-user E2E.</p><i>ARCHITECTURE MILESTONE</i></article>
+  <article class="relay"><small>WINDOWS 2.0.0</small><h3>Windows Relay client</h3><p>Подключить Windows к согласованному Relay протоколу и единой точке Telegram polling, сохранив DPAPI и подтверждения.</p><i>PLANNED MILESTONE</i></article>
+  <article><small>ANDROID 1.0.0</small><h3>Android mobile client</h3><p>Список устройств, мониторинг, диагностика, уведомления, revoke и подтверждение ограниченных действий после готовности Relay.</p><i>PLANNED · AFTER RELAY</i></article>
+  <article><small>IOS 1.0.0</small><h3>iOS mobile client</h3><p>Общий API, хранение секретов в Keychain, APNs и проверка фоновых ограничений после готовности Relay.</p><i>PLANNED · AFTER RELAY</i></article>
+  <article><small>MACOS 1.0.0</small><h3>Native macOS agent</h3><p>Отдельный локальный агент на общем протоколе с нативной моделью прав, без копирования Windows/Linux системной логики.</p><i>LONG-TERM PLAN</i></article>
+ </div>
+ <div class="mobile-release-gate"><b>МОБИЛЬНЫЙ РЕЛИЗ НЕ НАЧИНАЕТСЯ С ПУСТОГО API</b><p>Публичные Android/iOS сборки планируются после Linux Relay 1.5.0 и Windows 2.0.0. Номер Android/iOS 1.0.0 является целевым и не означает, что APK или iOS-приложение уже существуют.</p></div>
  <div class="principle"><b>∞</b><div><small>ARCHITECTURE RULE</small><h3>One Telegram ingress. Multiple authenticated nodes.</h3><p>До появления Relay нельзя запускать несколько polling-агентов с одним Bot Token. Используй отдельный токен на каждый ПК. Relay должен принимать только адресованные ему команды и не добавлять удалённый shell.</p></div></div>
 </section>
 <section class="tab" id="tab-archive" data-title="ARCHIVE / RELEASES">
- <div class="page-intro"><div><div class="eyebrow"><i></i> SOURCE REGISTRY / DOWNLOADS</div><h1>Каждый архив.<br><em>На своём месте.</em></h1><p>Каталог отсортирован от старых архивных записей к новым по дате их сохранения в библиотеке. Дата на карточке — дата появления записи в архиве, а не обязательно дата создания сборки. Повторные загрузки объединены по SHA-256, исходные имена сохранены.</p></div><aside><b id="archive-total">47</b><small>UNIQUE CONTENTS</small><span>47 downloadable archives</span></aside></div>
- <div class="warning"><b>!</b><div><strong>Только проверенные публичные архивы.</strong><p>В каталоге представлены 47 уникальных ZIP. Устаревшие и служебные пакеты с исполняемыми файлами, кэшем или тестовыми данными не включены в публичную раздачу.</p></div></div>
- <div class="archive-toolbar"><label class="search"><span>⌕</span><input id="archive-search" type="search" placeholder="Поиск по версии, имени или SHA-256..."></label><div class="filters" id="archive-filters"><button class="active" data-filter="all">Все <b id="count-all">47</b></button><button data-filter="original">Origin</button><button data-filter="zcode">ZCode</button><button data-filter="claude">Claude</button><button data-filter="linux">Linux</button></div></div>
- <div class="archive-status"><span>● 47 AVAILABLE DOWNLOADS</span><span id="archive-shown">47 ITEMS SHOWN</span><span>OLDEST → NEWEST · HASH-VERIFIED</span></div><div id="archive-list" class="archive-list"></div><div id="archive-empty" class="empty hidden"><b>Ничего не найдено</b><span>Измени поиск или фильтр.</span></div>
+ <div class="page-intro"><div><div class="eyebrow"><i></i> SOURCE REGISTRY / DOWNLOADS</div><h1>Каждый архив.<br><em>На своём месте.</em></h1><p>Каталог отсортирован от старых архивных записей к новым по дате их сохранения в библиотеке. Дата на карточке — дата появления записи в архиве, а не обязательно дата создания сборки. Повторные загрузки объединены по SHA-256, исходные имена сохранены.</p></div><aside><b id="archive-total">50</b><small>UNIQUE CONTENTS</small><span>50 downloadable archives</span></aside></div>
+ <div class="warning"><b>!</b><div><strong>Только проверенные публичные архивы.</strong><p>В каталоге представлены 50 уникальных ZIP. Устаревшие и служебные пакеты с исполняемыми файлами, кэшем или тестовыми данными не включены в публичную раздачу.</p></div></div>
+ <div class="archive-toolbar"><label class="search"><span>⌕</span><input id="archive-search" type="search" placeholder="Поиск по версии, имени или SHA-256..."></label><div class="filters" id="archive-filters"><button class="active" data-filter="all">Все <b id="count-all">50</b></button><button data-filter="original">Origin</button><button data-filter="zcode">ZCode</button><button data-filter="claude">Claude</button><button data-filter="linux">Linux</button></div></div>
+ <div class="archive-status"><span>● 50 AVAILABLE DOWNLOADS</span><span id="archive-shown">50 ITEMS SHOWN</span><span>OLDEST → NEWEST · HASH-VERIFIED</span></div><div id="archive-list" class="archive-list"></div><div id="archive-empty" class="empty hidden"><b>Ничего не найдено</b><span>Измени поиск или фильтр.</span></div>
  <div class="archive-note"><b>Публичный каталог:</b> ZIP можно скачать напрямую, а исходный файл и его историю открыть в <a href="https://github.com/DLAutyba/NexusPC" target="_blank" rel="noopener noreferrer">официальном репозитории NexusPC ↗</a>. Исторические дубликаты объединены по SHA-256. Непроверенные и служебные пакеты в публичную выдачу не включены.</div>
- <div class="latest-downloads"><div><small>LATEST SOURCE PACKAGES</small><h2>Актуальные файлы</h2><p>Включены в этот комплект и скачиваются без GitHub.</p></div><div class="download-cards"><a href="archive/windows/releases/1.6.1/NexusPC_Windows_1.6.1_Source.zip" download><small>WINDOWS</small><b>1.6.1 Source ZIP</b><span>204 KB · SHA-256 verified</span><i>↓</i></a><a href="archive/linux/releases/0.5.0/NexusPC_Linux_0.5.0_Beta_Source.zip" download><small>LINUX</small><b>0.5.0 Beta Source ZIP</b><span>92 KB · SHA-256 verified</span><i>↓</i></a></div></div>
+ <div class="latest-downloads"><div><small>LATEST SOURCE PACKAGES</small><h2>Актуальные файлы</h2><p>Включены в этот комплект и скачиваются без GitHub.</p></div><div class="download-cards"><a href="archive/windows/releases/1.7.0/NexusPC_Windows_1.7.0_Source.zip" download><small>WINDOWS</small><b>1.7.0 Source ZIP</b><span>228 KB · SHA-256 verified · pre-release</span><i>↓</i></a><a href="archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Source.zip" download><small>LINUX</small><b>0.7.1 Beta Source ZIP</b><span>120 KB · SHA-256 verified</span><i>↓</i></a><a href="archive/linux/releases/0.7.1/NexusPC_Linux_0.7.1_Release_Package.zip" download><small>LINUX · PACKAGE</small><b>0.7.1 Release Package</b><span>115 KB · source + validation + checksums</span><i>↓</i></a></div></div>
 </section>
-<footer class="site-footer"><div><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2218%22%20fill%3D%22%23101a22%22%20stroke%3D%22%23344e68%22%2F%3E%3Cpath%20d%3D%22M17%2044V20h6l18%2016V20h6v24h-6L23%2028v16h-6Z%22%20fill%3D%22%2362a8ff%22%2F%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2215%22%20r%3D%224%22%20fill%3D%22%2348d5ee%22%2F%3E%3C%2Fsvg%3E" alt=""><b>NEXUSPC</b><span>PROJECT HUB</span></div><span>NEXUSPC PROJECT HUB · 30 NOV 2026</span><span>BUILT FOR CLARITY, NOT HYPE.</span></footer>
+<footer class="site-footer"><div><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2218%22%20fill%3D%22%23101a22%22%20stroke%3D%22%23344e68%22%2F%3E%3Cpath%20d%3D%22M17%2044V20h6l18%2016V20h6v24h-6L23%2028v16h-6Z%22%20fill%3D%22%2362a8ff%22%2F%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2215%22%20r%3D%224%22%20fill%3D%22%2348d5ee%22%2F%3E%3C%2Fsvg%3E" alt=""><b>NEXUSPC</b><span>PROJECT HUB</span></div><span>NEXUSPC PROJECT HUB · 01 DEC 2026</span><span>BUILT FOR CLARITY, NOT HYPE.</span></footer>
 </main></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -1120,7 +1289,7 @@ window.NEXUSPC_DATA = {
     'DOCUMENTATION':['ДОКУМЕНТАЦИЯ','DOCUMENTATION'],
     'HISTORY / ROADMAP':['ИСТОРИЯ / ПЛАН РАЗВИТИЯ','HISTORY / ROADMAP'],
     'ARCHIVE / RELEASES':['АРХИВЫ / РЕЛИЗЫ','ARCHIVES / RELEASES'],
-    'ARCHIVE VERIFIED · 30 NOV 2026':['АРХИВ ПРОВЕРЕН · 30 НОЯБРЯ 2026','ARCHIVE VERIFIED · 30 NOV 2026'],
+    'ARCHIVE VERIFIED · 01 DEC 2026':['АРХИВ ПРОВЕРЕН · 30 НОЯБРЯ 2026','ARCHIVE VERIFIED · 01 DEC 2026'],
     'GitHub Repository':['Репозиторий GitHub','GitHub repository'],
     'CROSS-PLATFORM PC CONTROL / PROJECT DOCUMENTATION':['КРОССПЛАТФОРМЕННОЕ УПРАВЛЕНИЕ ПК / ДОКУМЕНТАЦИЯ','CROSS-PLATFORM PC CONTROL / PROJECT DOCUMENTATION'],
     'One control layer.':['Единый центр управления.','One control layer.'],
@@ -1142,7 +1311,7 @@ window.NEXUSPC_DATA = {
     'Статус соединения, безопасные диагностические сведения и оповещения о выбранных системных событиях.':['Состояние соединения, диагностические сведения и уведомления о выбранных системных событиях.','Connection status, diagnostic information and alerts for selected system events.'],
     'Ограниченные действия':['Ограниченные действия','Restricted actions'],
     'Опасные системные действия требуют отдельного подтверждения. Произвольное выполнение команд не является частью проекта.':['Системные действия с последствиями требуют отдельного подтверждения. Произвольное выполнение команд не входит в проект.','Sensitive system actions require explicit confirmation. Arbitrary command execution is not part of the project.'],
-    '02 / QUICK START':['02 / БЫСТРЫЙ СТАРТ','02 / QUICK START'],
+    '03 / QUICK START':['02 / БЫСТРЫЙ СТАРТ','02 / QUICK START'],
     'Инструкции по платформам':['Инструкции для платформ','Platform guides'],
     'Архивы содержат исходный код. Для запуска нужно собрать приложение на целевой ОС и настроить тестового Telegram-бота.':['Архивы содержат исходный код, а не готовые исполняемые файлы. Приложение нужно собрать на целевой ОС и настроить отдельного тестового Telegram-бота.','Archives contain source code, not ready-to-run binaries. Build the application on the target OS and configure a separate test Telegram bot.'],
     'Сборка и первый запуск':['Сборка и первый запуск','Build and first launch'],
@@ -1161,9 +1330,9 @@ window.NEXUSPC_DATA = {
     'Проверь автозапуск':['Проверьте автозапуск','Check autostart'],
     'Он работает после входа пользователя в Windows. Уведомление Online требует pairing, включённой настройки уведомлений и доступа к сети.':['Автозапуск срабатывает после входа пользователя в Windows. Уведомление Online требует сопряжения, включённых уведомлений и доступа к сети.','Autostart runs after the user signs in to Windows. The Online alert requires pairing, enabled notifications and network access.'],
     'Проверено не полностью:':['Проверено не полностью:','Not fully verified:'],
-    'Windows 1.6.1 прошла статический аудит 30/30, но native build, GUI runtime, installer и live Telegram E2E в проверочной среде не выполнялись.':['Windows 1.6.1 прошла статический аудит 30/30, но в проверочной среде не выполнялись нативная сборка, запуск GUI, сборка установщика и live Telegram E2E.','Windows 1.6.1 passed a 30/30 static audit, but native compilation, GUI runtime, installer creation and live Telegram E2E were not run in the validation environment.'],
+    'Статические проверки: metadata/report 12/12, regression 34/34, log rotation 5/5, monitoring/UI 18/18. Нативные MSVC/MinGW-сборки, установщик, GUI runtime, DPI/tray lifecycle и live Telegram E2E ещё не проверены.':['Статические проверки: metadata/report 12/12, regression 34/34, log rotation 5/5, monitoring/UI 18/18. Нативные сборки, GUI runtime, установщик и Telegram E2E ещё не проверены.','Static checks: metadata/report 12/12, regression 34/34, log rotation 5/5 and monitoring/UI 18/18. Native builds, GUI runtime, installer and Telegram E2E are not verified yet.'],
     'Установка на CachyOS / Arch Linux':['Установка на CachyOS / Arch Linux','Install on CachyOS / Arch Linux'],
-    'Linux 0.5.0 Beta. Агент и GUI имеют независимые механизмы автозапуска.':['Linux 0.5.0 Beta. Агент и GUI используют независимые механизмы автозапуска.','Linux 0.5.0 Beta. The agent and GUI use independent autostart mechanisms.'],
+    'Linux 0.7.1 Beta. Токен переносится в Secret Service; GUI остаётся отдельной необязательной частью.':['Linux 0.7.1 Beta. Токен переносится в Secret Service; GUI остаётся отдельной необязательной частью.','Linux 0.7.1 Beta. The token is stored through Secret Service; the GUI remains a separate optional component.'],
     'Скачай и распакуй ZIP':['Скачайте и распакуйте ZIP','Download and extract the ZIP'],
     'Используй `NexusPC_Linux_0.5.0_Beta_Source.zip`. Распакуй проект в отдельный каталог.':['Скачайте `NexusPC_Linux_0.5.0_Beta_Source.zip` и распакуйте проект в отдельный каталог.','Download `NexusPC_Linux_0.5.0_Beta_Source.zip` and extract it to a separate directory.'],
     'Открой терминал в корне':['Откройте терминал в корне проекта','Open a terminal in the project root'],
@@ -1178,7 +1347,7 @@ window.NEXUSPC_DATA = {
     'Используй «Журнал агента» или `journalctl --user -u nexuspc-control.service`. Online/Offline уведомления дополнительно включаются на вкладке Telegram.':['Используйте «Журнал агента» или `journalctl --user -u nexuspc-control.service`. Уведомления Online/Offline дополнительно включаются на вкладке Telegram.','Use the Agent Log or `journalctl --user -u nexuspc-control.service`. Online/Offline alerts must also be enabled on the Telegram tab.'],
     'Ограничение:':['Ограничение:','Limitation:'],
     'CLI собран и проверен. Qt6 GUI не компилировался в исходной release-среде. Токен хранится в config.json с правами 0600 в каталоге 0700, но не зашифрован.':['CLI собран и проверен. Qt6 GUI не компилировался в исходной среде выпуска. Токен хранится в config.json с правами 0600 внутри каталога 0700, но не шифруется.','The CLI was built and tested. The Qt6 GUI was not compiled in the original release environment. The token is stored in config.json with mode 0600 inside a mode 0700 directory, but is not encrypted.'],
-    '03 / COMMAND SURFACE':['03 / КОМАНДЫ TELEGRAM','03 / COMMAND SURFACE'],
+    '04 / COMMAND SURFACE':['03 / КОМАНДЫ TELEGRAM','03 / COMMAND SURFACE'],
     'Функции Telegram':['Функции Telegram','Telegram features'],
     'Набор команд и доступность отдельных возможностей различаются между выпусками. Таблица отражает общий контракт последних веток, а не гарантирует присутствие каждой команды в каждом snapshot.':['Набор команд зависит от версии. Таблица описывает последние ветки и не гарантирует наличие каждой команды в каждом архиве.','The available commands vary by release. This table describes the latest branches and does not guarantee that every command exists in every snapshot.'],
     'НАЗНАЧЕНИЕ':['НАЗНАЧЕНИЕ','PURPOSE'],
@@ -1195,8 +1364,8 @@ window.NEXUSPC_DATA = {
     'Список носит справочный характер. Реальные команды смотри в CHANGELOG/README выбранного ZIP. Не используй его как гарантию совместимости между версиями.':['Список справочный. Проверяйте команды в CHANGELOG/README конкретного ZIP: их наличие зависит от версии.','This list is for reference only. Check the CHANGELOG/README in the selected ZIP because command availability depends on the version.'],
     'Linux 0.6.0 → 1.0.0, Relay и Windows 2.0.0 ↗':['Linux 0.6.0 → 1.0.0, Relay и Windows 2.0.0 ↗','Linux 0.6.0 → 1.0.0, Relay and Windows 2.0.0 ↗'],
     'ZIP можно скачать напрямую, а исходный файл и его историю открыть в':['ZIP можно скачать напрямую, а исходный файл и его историю открыть в','Download the ZIP directly, or view the source file and its history in the'],
-    'В проверенных пакетах Windows 1.6.1 и Linux 0.5.0 присутствует файл MIT LICENSE. Для конкретного ZIP юридически значимым остаётся именно текст LICENSE внутри него. Этот раздел кратко объясняет условия, а не заменяет лицензию.':['В проверенных пакетах Windows 1.6.1 и Linux 0.5.0 присутствует файл MIT LICENSE. Для конкретного ZIP юридически значимым остаётся текст LICENSE внутри него. Этот раздел кратко объясняет условия, но не заменяет саму лицензию.','The validated Windows 1.6.1 and Linux 0.5.0 packages include an MIT LICENSE file. For any specific ZIP, the LICENSE text inside that archive is authoritative. This section summarizes the terms and does not replace the license itself.'],
-    '04 / SECURITY MODEL':['04 / МОДЕЛЬ БЕЗОПАСНОСТИ','04 / SECURITY MODEL'],
+    'В проверенных пакетах Windows 1.7.0 и Linux 0.7.1 присутствует файл MIT LICENSE. Для конкретного ZIP юридически значимым остаётся текст LICENSE внутри него. Этот раздел кратко объясняет условия, но не заменяет саму лицензию.':['В проверенных пакетах Windows 1.7.0 и Linux 0.7.1 присутствует файл MIT LICENSE. Для конкретного ZIP юридически значимым остаётся текст LICENSE внутри него. Этот раздел кратко объясняет условия, но не заменяет саму лицензию.','The validated Windows 1.7.0 and Linux 0.7.1 packages include an MIT LICENSE file. The LICENSE text inside each ZIP remains authoritative.'],
+    '05 / SECURITY MODEL':['04 / МОДЕЛЬ БЕЗОПАСНОСТИ','04 / SECURITY MODEL'],
     'Границы безопасности':['Границы безопасности','Security boundaries'],
     'Система строится вокруг явного сопряжения, списка разрешённых действий и одного владельца Telegram polling на каждый Bot Token.':['В основе системы — явное сопряжение, список разрешённых действий и только один polling-процесс на каждый токен бота.','The system relies on explicit pairing, an allowlist of actions and a single polling process per bot token.'],
     'Только Telegram Bot API':['Только Telegram Bot API','Telegram Bot API only'],
@@ -1211,7 +1380,7 @@ window.NEXUSPC_DATA = {
     'Не загружай config.json, Bot Token, Telegram ID, пользовательские логи, скриншоты или тестовые данные в открытый репозиторий.':['Не загружайте config.json, токен бота, Telegram ID, пользовательские журналы, скриншоты или тестовые данные в публичный репозиторий.','Never upload config.json, bot tokens, Telegram IDs, user logs, screenshots or test data to a public repository.'],
     'Не путай статический аудит с тестом':['Не путайте статический аудит с тестированием','Do not confuse static audits with runtime tests'],
     'Проверка исходников и CRC не доказывают, что GUI собран, приложение запускается или Telegram E2E пройден.':['Проверка исходников и CRC не подтверждают успешную сборку GUI, запуск приложения или прохождение Telegram E2E.','Source and CRC checks do not prove that the GUI builds, the application runs or Telegram E2E passes.'],
-    '05 / ENGINEERING NOTES':['05 / ИНЖЕНЕРНАЯ ДОКУМЕНТАЦИЯ','05 / ENGINEERING NOTES'],
+    '06 / ENGINEERING NOTES':['05 / ИНЖЕНЕРНАЯ ДОКУМЕНТАЦИЯ','05 / ENGINEERING NOTES'],
     'Отчёты и первоисточники':['Отчёты и первоисточники','Reports and source documents'],
     'Ключевые документы из архива проекта. Они содержат детали проверок, найденные дефекты, ограничения и следующие технические этапы.':['Ключевые документы проекта с результатами проверок, найденными дефектами, ограничениями и следующими техническими этапами.','Key project documents covering validation results, known defects, limitations and upcoming engineering milestones.'],
     'Аудит Windows 1.5.5 и Linux 0.3.1':['Аудит Windows 1.5.5 и Linux 0.3.1','Windows 1.5.5 and Linux 0.3.1 audit'],
@@ -1290,13 +1459,13 @@ window.NEXUSPC_DATA = {
     'На своём месте.':['На своём месте.','In its place.'],
     'Каталог отсортирован от старых архивных записей к новым по дате их сохранения в библиотеке. Дата на карточке — дата появления записи в архиве, а не обязательно дата создания сборки. Повторные загрузки объединены по SHA-256, исходные имена сохранены.':['Каталог отсортирован от старых записей к новым по дате сохранения в библиотеке. Дата карточки показывает появление записи в архиве, а не обязательно дату сборки. Дубликаты объединены по SHA-256, исходные имена сохранены.','The catalog is sorted by the date each archive was saved to the library. Card dates indicate when an archive entry appeared, not necessarily when a build was created. Duplicate uploads are grouped by SHA-256; original filenames are preserved.'],
     'UNIQUE CONTENTS':['УНИКАЛЬНЫЕ ФАЙЛЫ','UNIQUE CONTENTS'],
-    '47 downloadable archives':['47 архивов для загрузки','47 downloadable archives'],
+    '50 downloadable archives':['50 архивов для загрузки','50 downloadable archives'],
     'Только проверенные публичные архивы.':['Только проверенные публичные архивы.','Verified public archives only.'],
-    'В каталоге представлены 47 уникальных ZIP. Устаревшие и служебные пакеты с исполняемыми файлами, кэшем или тестовыми данными не включены в публичную раздачу.':['В каталоге представлены 47 уникальных ZIP. Устаревшие и служебные пакеты с исполняемыми файлами, кэшем и тестовыми данными исключены из публичной раздачи.','The catalog contains 47 unique ZIP archives. Outdated or internal packages containing executables, caches or test data are excluded from public downloads.'],
+    'В каталоге представлены 50 уникальных ZIP. Устаревшие и служебные пакеты с исполняемыми файлами, кэшем и тестовыми данными исключены из публичной раздачи.':['В каталоге представлены 50 уникальных ZIP. Устаревшие и служебные пакеты с исполняемыми файлами, кэшем и тестовыми данными исключены из публичной раздачи.','The catalog contains 50 unique ZIP archives. Outdated or internal packages containing executables, caches and test data are excluded from public downloads.'],
     'Все':['Все','All'],
     'Origin':['Оригинал','Origin'],
-    '● 47 AVAILABLE DOWNLOADS':['● 47 ДОСТУПНЫХ АРХИВОВ','● 47 AVAILABLE DOWNLOADS'],
-    '47 ITEMS SHOWN':['ПОКАЗАНО 47 ФАЙЛОВ','47 ITEMS SHOWN'],
+    '● 50 AVAILABLE DOWNLOADS':['● 50 ДОСТУПНЫХ АРХИВОВ','● 50 AVAILABLE DOWNLOADS'],
+    '50 ITEMS SHOWN':['ПОКАЗАНО 50 ФАЙЛОВ','50 ITEMS SHOWN'],
     'OLDEST → NEWEST · HASH-VERIFIED':['ОТ СТАРЫХ К НОВЫМ · SHA-256 ПРОВЕРЕН','OLDEST → NEWEST · HASH-VERIFIED'],
     'Ничего не найдено':['Ничего не найдено','No results found'],
     'Измени поиск или фильтр.':['Измените запрос или фильтр.','Try another search or filter.'],
@@ -1306,10 +1475,74 @@ window.NEXUSPC_DATA = {
     'LATEST SOURCE PACKAGES':['ПОСЛЕДНИЕ ПАКЕТЫ ИСХОДНИКОВ','LATEST SOURCE PACKAGES'],
     'Актуальные файлы':['Актуальные файлы','Current packages'],
     'Включены в этот комплект и скачиваются без GitHub.':['Входят в этот комплект и скачиваются напрямую, без GitHub.','Included in this bundle and available as direct downloads without GitHub.'],
-    '204 KB · SHA-256 verified':['204 KB · SHA-256 проверен','204 KB · SHA-256 verified'],
+    '228 KB · SHA-256 verified · pre-release':['228 KB · SHA-256 проверен · предварительный релиз','228 KB · SHA-256 verified · pre-release'],
+    '120 KB · SHA-256 verified':['120 KB · SHA-256 проверен','120 KB · SHA-256 verified'],
+    '115 KB · source + validation + checksums':['115 KB · исходники + проверка + контрольные суммы','115 KB · source + validation + checksums'],
     '92 KB · SHA-256 verified':['92 KB · SHA-256 проверен','92 KB · SHA-256 verified'],
-    'NEXUSPC PROJECT HUB · 30 NOV 2026':['NEXUSPC PROJECT HUB · 30 НОЯБРЯ 2026','NEXUSPC PROJECT HUB · 30 NOV 2026'],
+    'NEXUSPC PROJECT HUB · 01 DEC 2026':['NEXUSPC PROJECT HUB · 30 НОЯБРЯ 2026','NEXUSPC PROJECT HUB · 01 DEC 2026'],
     'BUILT FOR CLARITY, NOT HYPE.':['СОЗДАНО РАДИ ЯСНОСТИ, А НЕ ХАЙПА.','BUILT FOR CLARITY, NOT HYPE.'],
+
+    '02 / MOBILE CLIENTS · PLANNED':['02 / МОБИЛЬНЫЕ КЛИЕНТЫ · ПЛАН','02 / MOBILE CLIENTS · PLANNED'],
+    'Android и iOS: управление в кармане':['Android и iOS: управление в кармане','Android and iOS, in your pocket'],
+    'Android/iOS планируются после Linux Relay 1.5.0 и Windows Relay client 2.0.0. Сейчас мобильные приложения ещё не реализованы и сборки не выпущены.':['Android/iOS планируются после Linux Relay 1.5.0 и Windows Relay client 2.0.0. Сейчас мобильные приложения ещё не реализованы и сборки не выпущены.','Android/iOS are planned after Linux Relay 1.5.0 and the Windows Relay client 2.0.0. Mobile apps have not been implemented or released yet.'],
+    'ANDROID · TARGET 1.0.0':['ANDROID · ЦЕЛЬ 1.0.0','ANDROID · TARGET 1.0.0'],
+    'Android client':['Клиент Android','Android client'],
+    'Панель для списка ПК, состояния CPU/RAM/GPU, температуры, дисков, истории уведомлений и подтверждения ограниченных действий.':['Панель со списком ПК, состоянием CPU/RAM/GPU, температурами и дисками, историей уведомлений и подтверждением ограниченных действий.','A dashboard for PC lists, CPU/RAM/GPU status, temperatures, disks, notification history and confirmation of restricted actions.'],
+    'APK FIRST · GOOGLE PLAY LATER':['СНАЧАЛА APK · ПОЗЖЕ GOOGLE PLAY','APK FIRST · GOOGLE PLAY LATER'],
+    'IOS · TARGET 1.0.0':['IOS · ЦЕЛЬ 1.0.0','IOS · TARGET 1.0.0'],
+    'iPhone client':['Клиент iPhone','iPhone client'],
+    'Тот же набор функций через общий API, системное хранение ключей в Keychain и push-уведомления через APNs.':['Те же функции через общий API, безопасное хранение ключей в Keychain и push-уведомления через APNs.','The same features through the shared API, secure key storage in Keychain and push notifications through APNs.'],
+    'TESTFLIGHT · APP STORE RELEASE':['TESTFLIGHT · ПУБЛИКАЦИЯ В APP STORE','TESTFLIGHT · APP STORE RELEASE'],
+    'SHARED CONTROL API':['ЕДИНЫЙ API УПРАВЛЕНИЯ','SHARED CONTROL API'],
+    'Один контракт для всех клиентов':['Единый контракт для всех клиентов','One contract for every client'],
+    'Сначала Linux проходит Relay/multi-device этапы 1.1.0–1.5.0, затем Windows подключается как Relay client в 2.0.0. После этого можно фиксировать общий мобильный API.':['Сначала Linux 2.0.0 и Windows 2.5.0 должны согласовать Relay, сопряжение, реестр устройств, разрешения, статусы и отзыв доступа.','Linux 2.0.0 and Windows 2.5.0 must first agree on Relay, pairing, device registry, permissions, status and access revocation.'],
+    'NO BOT TOKEN IN MOBILE APP':['ТОКЕН БОТА НЕ ХРАНИТСЯ В МОБИЛЬНОМ КЛИЕНТЕ','NO BOT TOKEN IN MOBILE APP'],
+    'SECURITY GATE':['ТРЕБОВАНИЯ БЕЗОПАСНОСТИ','SECURITY GATE'],
+    'HTTPS/TLS · уникальные ключи на устройство · QR/одноразовое сопряжение · revoke/rotation · подтверждение критичных действий · никаких произвольных команд':['HTTPS/TLS · уникальные ключи на каждое устройство · QR/одноразовое сопряжение · отзыв и ротация ключей · подтверждение критичных действий · без произвольного выполнения команд','HTTPS/TLS · unique per-device keys · QR/one-time pairing · key revocation and rotation · confirmation for critical actions · no arbitrary command execution'],
+    'Stable node API':['Стабильный API узлов','Stable node API'],
+    'Unified Windows API':['Единый API Windows','Unified Windows API'],
+    'Android mobile client':['Мобильный клиент Android','Android mobile client'],
+    'iOS mobile client':['Мобильный клиент iOS','iOS mobile client'],
+    'PLANNED · AFTER API GATE':['ЗАПЛАНИРОВАНО · ПОСЛЕ ГОТОВНОСТИ API','PLANNED · AFTER API GATE'],
+    'Мобильный релиз не начинается с пустого API':['Мобильный релиз не начинается с пустого API','Mobile releases do not start on an unfinished API'],
+    'Публичные Android/iOS сборки планируются после Linux Relay 1.5.0 и Windows 2.0.0. Номер Android/iOS 1.0.0 является целевым и не означает, что APK или iOS-приложение уже существуют.':['Публичные сборки Android/iOS планируются после готовности Linux 2.0.0 и Windows 2.5.0. Номер 1.0.0 является целевым и не означает, что APK или iOS-приложение уже существует.','Public Android/iOS builds are planned after Linux 2.0.0 and Windows 2.5.0 are ready. Version 1.0.0 is a target, not a claim that an APK or iOS app already exists.'],
+    'latest published ZIP':['последний опубликованный ZIP','latest published ZIP'],
+    'Android и iOS: план мобильных клиентов':['Android и iOS: план мобильных клиентов','Android and iOS mobile client roadmap'],
+    'Relay gate Linux 1.5.0 / Windows 2.0.0, функции и модель безопасности ↗':['Этапы API Windows 2.5.0 / Linux 2.0.0, функции и безопасность ↗','Windows 2.5.0 / Linux 2.0.0 API gates, features and security model ↗'],
+
+    'Документация':['Документация','Documentation'],
+    'История':['История','History'],
+    'Архивы':['Архивы','Archives'],
+    'Windows 1.7.0':['Windows 1.7.0','Windows 1.7.0'],
+    'Linux 0.7.1 Beta':['Linux 0.7.1 Beta','Linux 0.7.1 Beta'],
+    'Статические проверки: metadata/report 12/12, regression 34/34, log rotation 5/5, monitoring/UI 18/18. Нативные сборки, GUI runtime, установщик и Telegram E2E ещё не проверены.':['Статические проверки: metadata/report 12/12, regression 34/34, log rotation 5/5, monitoring/UI 18/18. Нативные сборки, GUI runtime, установщик и Telegram E2E ещё не проверены.','Static checks: metadata/report 12/12, regression 34/34, log rotation 5/5 and monitoring/UI 18/18. Native builds, GUI runtime, installer and Telegram E2E are not verified yet.'],
+    'C++20 CLI agent · optional Qt6 GUI · systemd user service':['C++20 CLI agent · optional Qt6 GUI · systemd user service','C++20 CLI agent · optional Qt6 GUI · systemd user service'],
+    'One control layer.':['Единый центр управления.','One control layer.'],
+    '50 downloadable archives':['50 архивов для загрузки','50 downloadable archives'],
+    'SOURCE PRE-RELEASE · NOT A BINARY':['ИСХОДНИКИ · НЕ ГОТОВЫЙ EXE','SOURCE PRE-RELEASE · NOT A BINARY'],
+    'PROTOCOL KIT · CONTRACT DRAFT':['PROTOCOL KIT · ЧЕРНОВИК КОНТРАКТА','PROTOCOL KIT · CONTRACT DRAFT'],
+    'Документы':['Документы','Docs'],
+    'История':['История','Roadmap'],
+    'Архивы':['Архивы','Archive'],
+    'План следующих обновлений':['План следующих обновлений','Next release plan'],
+    'Полная дорожная карта':['Полная дорожная карта','Full roadmap'],
+    'Текущее состояние веток':['Текущее состояние веток','Current branch status'],
+    'Проверка исходников':['Проверка исходников','Source review'],
+    'Статические проверки: metadata/report 12/12, regression 34/34, log rotation 5/5, monitoring/UI 18/18. Нативные сборки, GUI runtime, установщик и Telegram E2E ещё не проверены.':['Статические проверки: metadata/report 12/12, regression 34/34, log rotation 5/5, monitoring/UI 18/18. Нативные сборки, GUI runtime, установщик и Telegram E2E ещё не проверены.','Static checks: metadata/report 12/12, regression 34/34, log rotation 5/5 and monitoring/UI 18/18. Native builds, GUI runtime, installer and Telegram E2E are not verified yet.'],
+    '0.7.1 остаётся Beta. Статические проверки и CLI smoke не заменяют production libsecret build, реальные D-Bus/keyring тесты, Qt6 GUI runtime и Telegram E2E. Secret Service migration не создаёт plaintext fallback.':['0.7.1 остаётся Beta. Статические проверки и CLI smoke не заменяют production libsecret build, реальные D-Bus/keyring тесты, Qt6 GUI runtime и Telegram E2E. Secret Service migration не создаёт plaintext fallback.','0.7.1 remains Beta. Static checks and CLI smoke tests do not replace a production libsecret build, real D-Bus/keyring tests, Qt6 GUI runtime or Telegram E2E. Secret Service migration does not create a plaintext fallback.'],
+    'Закрыть регрессии DPAPI, pairing, polling, tray, autostart, DPI, логирования и безопасного support report. Нужны MSVC/MinGW build и Windows runtime.':['Закрыть регрессии DPAPI, pairing, polling, tray, autostart, DPI, логирования и безопасного support report. Нужны MSVC/MinGW build и Windows runtime.','Close regressions in DPAPI, pairing, polling, tray, autostart, DPI, logging and the redacted support report. MSVC/MinGW builds and Windows runtime validation are required.'],
+    'Зафиксировать границу local agent, allowlisted capabilities и transport adapter. Relay в эту версию не входит.':['Зафиксировать границу local agent, allowlisted capabilities и transport adapter. Relay в эту версию не входит.','Define the local-agent boundary, allowlisted capabilities and transport-adapter interface. Relay is not part of this version.'],
+    'Production libsecret build, GNOME Keyring/KDE Wallet D-Bus runtime, безопасная миграция и реальная сборка Qt6 GUI.':['Production libsecret build, GNOME Keyring/KDE Wallet D-Bus runtime, безопасная миграция и реальная сборка Qt6 GUI.','Production libsecret build, GNOME Keyring/KDE Wallet D-Bus runtime, safe migration and a real Qt6 GUI build.'],
+    'Installer lifecycle, systemd/XDG, recovery, desktop runtime, Telegram E2E и полный acceptance checklist до stable.':['Installer lifecycle, systemd/XDG, recovery, desktop runtime, Telegram E2E и полный acceptance checklist до stable.','Installer lifecycle, systemd/XDG, recovery, desktop runtime, Telegram E2E and a complete acceptance checklist before stable.'],
+    'Сравнить WebSocket и gRPC на одинаковом mock workflow. Зафиксировать ADR, TLS identity, auth handshake, framing, replay и key rotation.':['Сравнить WebSocket и gRPC на одинаковом mock workflow. Зафиксировать ADR, TLS identity, auth handshake, framing, replay и key rotation.','Compare WebSocket and gRPC against the same mock workflow. Record an ADR covering TLS identity, authentication handshake, framing, replay protection and key rotation.'],
+    'Два тестовых клиента, pairing challenge/proof, одноразовое потребление кода, ACL, revoke, reconnect и негативные проверки.':['Два тестовых клиента, pairing challenge/proof, одноразовое потребление кода, ACL, revoke, reconnect и негативные проверки.','Two test clients, pairing challenge/proof, one-time code consumption, ACL, revocation, reconnect and negative tests.'],
+    'Центральный Telegram ingress, реестр устройств, outbound TLS, per-device pairing, ACL, revoke, audit и multi-user E2E.':['Центральный Telegram ingress, реестр устройств, outbound TLS, per-device pairing, ACL, revoke, audit и multi-user E2E.','Central Telegram ingress, device registry, outbound TLS, per-device pairing, ACL, revocation, audit and multi-user E2E.'],
+    'Подключить Windows к согласованному Relay протоколу и единой точке Telegram polling, сохранив DPAPI и подтверждения.':['Подключить Windows к согласованному Relay протоколу и единой точке Telegram polling, сохранив DPAPI и подтверждения.','Connect Windows to the agreed Relay protocol and single Telegram polling ingress while retaining DPAPI and confirmation flows.'],
+    'Список устройств, мониторинг, диагностика, уведомления, revoke и подтверждение ограниченных действий после готовности Relay.':['Список устройств, мониторинг, диагностика, уведомления, revoke и подтверждение ограниченных действий после готовности Relay.','Device list, monitoring, diagnostics, notifications, revocation and confirmation of restricted actions after Relay is ready.'],
+    'Общий API, хранение секретов в Keychain, APNs и проверка фоновых ограничений после готовности Relay.':['Общий API, хранение секретов в Keychain, APNs и проверка фоновых ограничений после готовности Relay.','Shared API, Keychain secret storage, APNs and background-execution constraint testing after Relay is ready.'],
+    'Отдельный локальный агент на общем протоколе с нативной моделью прав, без копирования Windows/Linux системной логики.':['Отдельный локальный агент на общем протоколе с нативной моделью прав, без копирования Windows/Linux системной логики.','A separate local agent on the shared protocol with a native permission model, not a copy of Windows/Linux system internals.'],
+    'Публичные Android/iOS сборки планируются после Linux Relay 1.5.0 и Windows 2.0.0. Номер Android/iOS 1.0.0 является целевым и не означает, что APK или iOS-приложение уже существуют.':['Публичные Android/iOS сборки планируются после Linux Relay 1.5.0 и Windows 2.0.0. Номер Android/iOS 1.0.0 является целевым и не означает, что APK или iOS-приложение уже существуют.','Public Android/iOS builds are planned after Linux Relay 1.5.0 and Windows 2.0.0. Version 1.0.0 is a target, not a claim that an APK or iOS app already exists.'],
+    'Ранняя версия плана до Linux 0.7.1; актуальная дорожная карта находится выше ↗':['Ранняя версия плана до Linux 0.7.1; актуальная дорожная карта находится выше ↗','An earlier plan predating Linux 0.7.1; see the current roadmap above ↗'],
     'Скопировано в буфер обмена':['Скопировано в буфер обмена','Copied to clipboard']
   };
   const originalText = new WeakMap();
@@ -1400,7 +1633,7 @@ window.NEXUSPC_DATA = {
     if (!['docs', 'roadmap', 'archive'].includes(name)) name = 'docs';
     state.tab = name;
     $$('.tab').forEach(section => section.classList.toggle('active', section.id === `tab-${name}`));
-    $$('.nav-item[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === name));
+    $$('.nav-item[data-tab]').forEach(button => { const active = button.dataset.tab === name; button.classList.toggle('active', active); if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
     const heading = $(`#tab-${name}`);
     if (heading && $('#top-title')) $('#top-title').textContent = t(heading.dataset.title || 'DOCUMENTATION');
     history.replaceState(null, '', `#${name}`);
@@ -1445,7 +1678,8 @@ window.NEXUSPC_DATA = {
     if (!value) return 'DATE NOT RECORDED';
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return 'DATE NOT RECORDED';
-    return date.toLocaleString(state.lang === 'en' ? 'en-GB' : 'ru-RU', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+    const dateOnly = !String(value).includes('T');
+    return date.toLocaleString(state.lang === 'en' ? 'en-GB' : 'ru-RU', dateOnly ? { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/Berlin' } : { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
   }
   function renderArchive() {
     const container = $('#archive-list');
