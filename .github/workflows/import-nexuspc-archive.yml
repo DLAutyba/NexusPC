@@ -25,6 +25,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The archive contains complete platform source trees. Remove the older
+      # snapshots first so files deleted upstream do not survive the overlay.
+      - name: Remove previous platform source snapshots
+        run: rm -rf platforms/windows platforms/linux
+
       - name: Safely extract the prepared repository archive
         shell: bash
         run: |
@@ -101,5 +106,5 @@ jobs:
             echo "No repository changes to commit"
             exit 1
           fi
-          git commit -m "chore: publish initial NexusPC repository"
+          git commit -m "chore: restore NexusPC release sources and landing page"
           git push origin HEAD:main
