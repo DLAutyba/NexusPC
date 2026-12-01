@@ -1,6 +1,7 @@
 #include "config.h"
 #include "system_info.h"
 #include "telegram.h"
+#include "secret_store.h"
 
 #include <atomic>
 #include <algorithm>
@@ -51,6 +52,27 @@ int AcquireSingleInstanceLock() {
     return fd; // Keep the descriptor open for the lifetime of the process.
 }
 
+// Probe only an existing lock file. Unlike AcquireSingleInstanceLock(), this
+// helper does not create directories or files and releases its test lock.
+enum class LockProbe { Missing, Available, Held, Error };
+
+LockProbe ProbeSingleInstanceLock() {
+    const std::string directory = StateDirectory();
+    if (directory.empty()) return LockProbe::Error;
+    const std::string path = directory + "/agent.lock";
+    const int fd = ::open(path.c_str(), O_RDWR | O_CLOEXEC | O_NOFOLLOW);
+    if (fd < 0) return errno == ENOENT ? LockProbe::Missing : LockProbe::Error;
+    if (::flock(fd, LOCK_EX | LOCK_NB) == 0) {
+        (void)::flock(fd, LOCK_UN);
+        ::close(fd);
+        return LockProbe::Available;
+    }
+    const int lockError = errno;
+    ::close(fd);
+    if (lockError == EWOULDBLOCK || lockError == EAGAIN) return LockProbe::Held;
+    return LockProbe::Error;
+}
+
 std::string ReadSecret(const std::string& prompt) {
     std::cout << prompt << std::flush;
     termios oldState{};
@@ -77,6 +99,7 @@ void PrintHelp() {
         "  --status         показать локальную статистику системы\n"
         "  --processes      показать топ локальных процессов\n"
         "  --check-config   проверить конфигурацию без запуска бота\n"
+        "  --doctor         проверить права, Secret Service, TLS и single-instance lock\n"
         "  --version        версия\n"
         "  --help           эта справка\n\n"
         "Без аргументов запускается Telegram-агент в foreground.\n";
@@ -139,12 +162,106 @@ bool Configure(nexus::ConfigStore& store) {
         std::cerr << "Не удалось сохранить конфигурацию: " << error << '\n';
         return false;
     }
-    std::cout << "Конфигурация сохранена: " << store.Path() << " (права 0600).\n";
+    std::cout << "Настройки сохранены в " << store.Path() << " (0600). Bot Token сохранён в Secret Service.\n";
     if (userId == 0) {
         std::cout << "Доступ к командам пока закрыт. Напишите боту /whoami, затем повторите --configure с полученным ID.\n";
     }
-    std::cout << "Примечание: на этом первом Linux-этапе токен хранится в файле с правами 0600, не в Secret Service.\n";
     return true;
+}
+
+bool HasCurlProtocol(const curl_version_info_data* info, const char* expected) {
+    if (!info || !info->protocols || !expected) return false;
+    for (const char* const* protocol = info->protocols; *protocol; ++protocol) {
+        if (std::strcmp(*protocol, expected) == 0) return true;
+    }
+    return false;
+}
+
+int RunDoctor(const nexus::ConfigStore& store) {
+    int failures = 0;
+    int warnings = 0;
+    const auto& cfg = store.Get();
+    const std::string configPath = store.Path();
+    std::cout << "NexusPC Linux " << NEXUS_VERSION << " — безопасная диагностика\n";
+
+    struct stat configStat{};
+    if (::lstat(configPath.c_str(), &configStat) == 0 && S_ISREG(configStat.st_mode) &&
+        configStat.st_uid == ::getuid() && (configStat.st_mode & 0077) == 0) {
+        std::cout << "[OK] Конфигурация: обычный файл владельца с правами 0600\n";
+    } else {
+        std::cout << "[FAIL] Конфигурация: владелец, тип файла или права доступа не соответствуют ожиданиям\n";
+        ++failures;
+    }
+
+    const std::string configDirectory = std::filesystem::path(configPath).parent_path().string();
+    struct stat directoryStat{};
+    if (::stat(configDirectory.c_str(), &directoryStat) == 0 && S_ISDIR(directoryStat.st_mode) &&
+        directoryStat.st_uid == ::getuid() && (directoryStat.st_mode & 0077) == 0) {
+        std::cout << "[OK] Каталог конфигурации: права ограничены текущим пользователем\n";
+    } else {
+        std::cout << "[FAIL] Каталог конфигурации: проверьте владельца и права доступа\n";
+        ++failures;
+    }
+
+    if (!nexus::SecretServiceSupportCompiled()) {
+        std::cout << "[FAIL] Эта сборка не содержит поддержку Secret Service/libsecret.\n";
+        ++failures;
+    } else {
+        std::string secretError;
+        if (nexus::ProbeSecretService(secretError)) {
+            std::cout << "[OK] org.freedesktop.secrets доступен через пользовательскую D-Bus-сессию\n";
+        } else {
+            std::cout << "[FAIL] Secret Service недоступен: " << secretError << '\n';
+            ++failures;
+        }
+    }
+    if (store.HasLegacyPlaintextToken()) {
+        std::cout << "[WARN] Найден старый токен в config.json; --doctor не мигрирует и не изменяет файл. Запустите NexusPC при доступном и разблокированном keyring для автоматической миграции.\n";
+        ++warnings;
+    } else {
+        std::cout << "[INFO] --doctor не читает содержимое keyring; наличие токена проверяется через --check-config.\n";
+    }
+    std::cout << (cfg.authorizedUserId > 0 ? "[OK] Telegram ID владельца настроен\n" :
+                                             "[WARN] Telegram ID владельца не настроен; разрешена только первичная привязка\n");
+    if (cfg.authorizedUserId <= 0) ++warnings;
+
+    const CURLcode curlInit = ::curl_global_init(CURL_GLOBAL_DEFAULT);
+    if (curlInit == CURLE_OK) {
+        const auto* info = ::curl_version_info(CURLVERSION_NOW);
+        const bool https = HasCurlProtocol(info, "https");
+        const bool tls = info && info->ssl_version && info->ssl_version[0] != '\0';
+        if (https && tls) {
+            std::cout << "[OK] libcurl TLS: " << info->ssl_version << "; HTTPS поддерживается\n";
+        } else {
+            std::cout << "[FAIL] libcurl не сообщает рабочую TLS/HTTPS поддержку\n";
+            ++failures;
+        }
+        ::curl_global_cleanup();
+    } else {
+        std::cout << "[FAIL] Не удалось инициализировать libcurl для проверки TLS\n";
+        ++failures;
+    }
+
+    switch (ProbeSingleInstanceLock()) {
+        case LockProbe::Missing:
+            std::cout << "[OK] Single-instance lock ещё не создан; признаков работающего агента нет\n";
+            break;
+        case LockProbe::Available:
+            std::cout << "[OK] Single-instance lock свободен; агент не удерживает блокировку\n";
+            break;
+        case LockProbe::Held:
+            std::cout << "[WARN] Single-instance lock удерживается; агент, вероятно, уже работает\n";
+            ++warnings;
+            break;
+        case LockProbe::Error:
+            std::cout << "[WARN] Не удалось проверить single-instance lock\n";
+            ++warnings;
+            break;
+    }
+
+    std::cout << "Секреты не выводились и не читались; конфигурация не изменялась. Сетевая доступность Telegram API не проверялась.\n";
+    std::cout << "Итог: " << failures << " критических ошибок, " << warnings << " предупреждений.\n";
+    return failures == 0 ? 0 : 1;
 }
 
 } // namespace
@@ -154,9 +271,33 @@ int main(int argc, char** argv) {
     if (arg == "--help" || arg == "-h") { PrintHelp(); return 0; }
     if (arg == "--version") { std::cout << "NexusPC Control for Linux " << NEXUS_VERSION << '\n'; return 0; }
 
+    // These local-only commands do not need credentials or a running keyring.
+    if (arg == "--status") {
+        const auto snapshot = nexus::ReadSystemSnapshot();
+        std::cout << "Устройство: " << snapshot.hostname << "\n"
+                  << "ОС: " << snapshot.osName << "\n"
+                  << "ЦП: " << snapshot.cpuPercent << "% / " << snapshot.cpuThreads << " потоков\n"
+                  << "ОЗУ: " << nexus::FormatBytes(snapshot.ramUsedBytes) << " / " << nexus::FormatBytes(snapshot.ramTotalBytes)
+                  << " (" << snapshot.ramPercent << "%)\n"
+                  << "Аптайм: " << nexus::FormatUptime(snapshot.uptimeSeconds) << "\n"
+                  << nexus::ReadDiskSummary() << '\n';
+        return 0;
+    }
+    if (arg == "--processes") {
+        std::cout << nexus::ReadProcessesSummary();
+        return 0;
+    }
+
     nexus::ConfigStore store;
     std::string error;
     if (arg == "--configure") return Configure(store) ? 0 : 1;
+    if (arg == "--doctor") {
+        if (!store.Load(error, false, false)) {
+            std::cerr << "Не удалось проверить конфигурацию: " << error << '\n';
+            return 2;
+        }
+        return RunDoctor(store);
+    }
     if (!store.Load(error)) {
         std::cerr << "Не удалось прочитать конфигурацию: " << error << '\n';
         return 2;
@@ -170,21 +311,6 @@ int main(int argc, char** argv) {
                   << "Таймер: " << cfg.shutdownCountdownSec << " сек.\n"
                   << "Уведомления запуска/выключения: " << (cfg.lifecycleNotificationsEnabled ? "включены" : "выключены") << "\n"
                   << "Тревоги CPU/RAM: " << (cfg.resourceAlertsEnabled ? "включены" : "выключены") << "\n";
-        return 0;
-    }
-    if (arg == "--processes") {
-        std::cout << nexus::ReadProcessesSummary();
-        return 0;
-    }
-    if (arg == "--status") {
-        const auto s = nexus::ReadSystemSnapshot();
-        std::cout << "Устройство: " << s.hostname << "\n"
-                  << "ОС: " << s.osName << "\n"
-                  << "ЦП: " << s.cpuPercent << "% / " << s.cpuThreads << " потоков\n"
-                  << "ОЗУ: " << nexus::FormatBytes(s.ramUsedBytes) << " / " << nexus::FormatBytes(s.ramTotalBytes)
-                  << " (" << s.ramPercent << "%)\n"
-                  << "Аптайм: " << nexus::FormatUptime(s.uptimeSeconds) << "\n"
-                  << nexus::ReadDiskSummary() << '\n';
         return 0;
     }
     if (!arg.empty()) {

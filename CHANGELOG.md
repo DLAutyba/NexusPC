@@ -2,6 +2,17 @@
 
 All notable repository-level changes are recorded here. Application version histories remain in the platform-specific `CHANGELOG.md` files and historical registry.
 
+## [Platform source sync] - 2026-12-01
+
+- Updated `platforms/windows/` from the Windows ZCode 1.7.0 source package.
+- Updated `platforms/linux/` from the Linux 0.7.1 Beta source package.
+- Restored the decorated GitHub README landing page and refreshed English/Russian status links.
+- Added current status, source-review, roadmap, and release-plan documents for 1 December 2026.
+- Kept the existing website, archive catalog, historical ZIP packages, and previous release history intact.
+- The sync does not claim that Windows native builds, installer/runtime, production libsecret, Qt6 GUI, or live Telegram E2E have passed.
+
+All notable repository-level changes are recorded here. Application version histories remain in the platform-specific `CHANGELOG.md` files and historical registry.
+
 ## [Repository bootstrap] - 2026-11-30
 
 - Created a curated monorepo for separate Windows and Linux source trees.

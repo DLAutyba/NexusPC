@@ -120,7 +120,7 @@ bool Client::Open() {
     std::lock_guard<std::mutex> lk(io_);
     if (!configValid_ || token_.empty()) return false;
     if (session_) return true;
-    session_ = WinHttpOpen(L"NexusPCControl/1.6.1",
+    session_ = WinHttpOpen(L"NexusPCControl/1.7.0",
                            WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
                            WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!session_) {

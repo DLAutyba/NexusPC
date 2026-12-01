@@ -37,6 +37,8 @@ struct Config {
     bool resourceAlertsEnabled = false; // opt-in CPU/RAM threshold notifications
     bool lifecycleNotificationsEnabled = false; // notify the paired user on OS startup/shutdown
     int uiTheme = 0;            // 0=blue dark, 1=black dark, 2=light
+    int monitorIntervalMs = 1000;          // 1000, 2000, or 5000
+    int internetCheckIntervalMs = 30000;   // 15000, 30000, or 60000
 
     // Wake-on-LAN
     Wol wol;

@@ -33,6 +33,7 @@
 #include <QStandardPaths>
 #include <QDialog>
 #include <QPlainTextEdit>
+#include <QScrollArea>
 #include <QDateTime>
 #include <QHeaderView>
 #include <QTableWidget>
@@ -42,8 +43,15 @@
 #include <QCoreApplication>
 #include <QRegularExpression>
 #include <QStyle>
+#include <QMetaObject>
 #include <algorithm>
+#include <atomic>
+#include <deque>
+#include <exception>
 #include <memory>
+#include <limits>
+#include <thread>
+#include <utility>
 
 namespace {
 using namespace nexus;
@@ -58,7 +66,8 @@ public:
     bool animationsEnabled = true;
     explicit MetricCard(const QString& title, QWidget *parent=nullptr) : QFrame(parent) {
         setObjectName("metricCard");
-        auto *l = new QVBoxLayout(this); l->setContentsMargins(18,16,18,16); l->setSpacing(8);
+        setMinimumHeight(136);
+        auto *l = new QVBoxLayout(this); l->setContentsMargins(18,15,18,15); l->setSpacing(8);
         auto *t = new QLabel(title); t->setObjectName("muted");
         value = new QLabel("--"); value->setObjectName("metricValue");
         note = new QLabel("Ожидание данных"); note->setObjectName("muted");
@@ -89,16 +98,22 @@ class MainWindow final : public QMainWindow {
     QTimer refresh_;
     QStackedWidget *pages_{};
     QListWidget *nav_{};
-    QLabel *agentStatus_{}, *hostLabel_{}, *osLabel_{}, *uptimeLabel_{}, *diskLabel_{}, *logLabel_{};
-    MetricCard *cpu_{}, *ram_{};
+    QLabel *agentStatus_{}, *hostLabel_{}, *osLabel_{}, *uptimeLabel_{}, *loadLabel_{}, *networkLabel_{}, *lastUpdatedLabel_{}, *logLabel_{};
+    MetricCard *cpu_{}, *ram_{}, *disk_{};
     QLineEdit *token_{}, *userId_{};
     QSpinBox *countdown_{};
     QCheckBox *lifecycleNotifications_{}, *resourceAlerts_{};
     QCheckBox *animationsCheck_{};
     QCheckBox *agentAutostartCheck_{}, *guiAutostartCheck_{};
-    QComboBox *themeChoice_{}, *refreshChoice_{};
+    QComboBox *themeChoice_{}, *refreshChoice_{}, *networkRefreshChoice_{}, *systemdRefreshChoice_{};
+    QLabel *processMemoryLabel_{}, *processMemoryHistoryLabel_{};
     QPushButton *saveButton_{}, *agentButton_{}, *saveUiButton_{}, *saveStartupButton_{}, *journalButton_{};
     QTableWidget *processTable_{};
+    QPushButton *processRefreshButton_{};
+    std::thread processRefreshThread_;
+    std::thread configWorker_;
+    std::atomic<bool> configBusy_{false};
+    bool processRefreshInFlight_ = false;
     bool loading_ = false;
     bool loadingUiPreferences_ = false;
     bool loadingStartupPreferences_ = false;
@@ -106,10 +121,20 @@ class MainWindow final : public QMainWindow {
     bool stopRequested_ = false;
     bool closingAfterStop_ = false;
     int refreshIntervalMs_ = 1200;
+    int networkRefreshIntervalMs_ = 10000;
+    int systemdRefreshIntervalMs_ = 10000;
+    qint64 lastProcessMemoryRefreshMs_ = 0;
+    qint64 lastNetworkRefreshMs_ = 0;
     qint64 lastSystemdCheckMs_ = 0;
+    QString networkSummaryCache_;
+    std::thread systemdRefreshThread_;
+    bool systemdRefreshInFlight_ = false;
+    quint64 systemdRefreshGeneration_ = 0;
     bool systemdLoaded_ = false;
     bool systemdActive_ = false;
     bool systemdEnabled_ = false;
+    int systemdMainPid_ = 0;
+    std::deque<std::pair<qint64, double>> memoryHistoryMiB_;
 
     void switchPage(int index) {
         if (!pages_ || index < 0 || index >= pages_->count() || index == pages_->currentIndex()) return;
@@ -134,26 +159,81 @@ class MainWindow final : public QMainWindow {
     }
 
     QWidget *makeDashboard() {
-        auto *w = new QWidget; auto *root = new QVBoxLayout(w); root->setContentsMargins(28,26,28,24); root->setSpacing(18);
-        auto *head = new QHBoxLayout; auto *titles = new QVBoxLayout;
+        auto *w = new QWidget;
+        auto *root = new QVBoxLayout(w);
+        root->setContentsMargins(20,18,20,18);
+        root->setSpacing(12);
+
+        auto *head = new QHBoxLayout;
+        auto *titles = new QVBoxLayout;
         auto *h = new QLabel("Обзор системы"); h->setObjectName("pageTitle");
-        auto *sub = new QLabel("Состояние компьютера и агента NexusPC"); sub->setObjectName("muted"); titles->addWidget(h); titles->addWidget(sub);
-        agentStatus_ = new QLabel("АГЕНТ ОСТАНОВЛЕН"); agentStatus_->setObjectName("statusPill"); head->addLayout(titles); head->addStretch(); head->addWidget(agentStatus_); root->addLayout(head);
-        auto *grid = new QGridLayout; grid->setSpacing(14);
-        cpu_ = new MetricCard("ПРОЦЕССОР"); ram_ = new MetricCard("ОПЕРАТИВНАЯ ПАМЯТЬ");
-        grid->addWidget(cpu_,0,0); grid->addWidget(ram_,0,1); root->addLayout(grid);
-        auto *info = new QFrame; info->setObjectName("panel"); auto *il = new QGridLayout(info); il->setContentsMargins(20,18,20,18); il->setHorizontalSpacing(32); il->setVerticalSpacing(12);
-        hostLabel_ = new QLabel("Компьютер: --"); osLabel_ = new QLabel("ОС: --"); uptimeLabel_ = new QLabel("Аптайм: --"); diskLabel_ = new QLabel("Диск: --");
-        for (auto *x : {hostLabel_,osLabel_,uptimeLabel_,diskLabel_}) x->setObjectName("infoText");
-        il->addWidget(hostLabel_,0,0); il->addWidget(osLabel_,0,1); il->addWidget(uptimeLabel_,1,0); il->addWidget(diskLabel_,1,1); root->addWidget(info);
-        auto *actions = new QHBoxLayout; agentButton_ = new QPushButton("Запустить Telegram-агент"); agentButton_->setObjectName("primary");
-        auto *diag = new QPushButton("Обновить процессы"); connect(diag,&QPushButton::clicked,this,[this]{refreshProcesses();});
+        auto *sub = new QLabel("Ресурсы компьютера, сеть и состояние агента NexusPC"); sub->setObjectName("muted");
+        titles->addWidget(h);
+        titles->addWidget(sub);
+        lastUpdatedLabel_ = new QLabel("Обновлено: --");
+        lastUpdatedLabel_->setObjectName("muted");
+        agentStatus_ = new QLabel("АГЕНТ ОСТАНОВЛЕН");
+        agentStatus_->setObjectName("statusPill");
+        head->addLayout(titles);
+        head->addStretch();
+        head->addWidget(lastUpdatedLabel_);
+        head->addWidget(agentStatus_);
+        root->addLayout(head);
+
+        auto *grid = new QGridLayout;
+        grid->setSpacing(12);
+        cpu_ = new MetricCard("ПРОЦЕССОР");
+        ram_ = new MetricCard("ОПЕРАТИВНАЯ ПАМЯТЬ");
+        disk_ = new MetricCard("КОРНЕВОЙ РАЗДЕЛ / ");
+        grid->addWidget(cpu_,0,0);
+        grid->addWidget(ram_,0,1);
+        grid->addWidget(disk_,1,0,1,2);
+        root->addLayout(grid);
+
+        auto *info = new QFrame;
+        info->setObjectName("panel");
+        auto *il = new QGridLayout(info);
+        il->setContentsMargins(16,12,16,12);
+        il->setHorizontalSpacing(28);
+        il->setVerticalSpacing(10);
+        hostLabel_ = new QLabel("Компьютер: --");
+        osLabel_ = new QLabel("ОС: --");
+        uptimeLabel_ = new QLabel("Аптайм: --");
+        loadLabel_ = new QLabel("Load average: --");
+        networkLabel_ = new QLabel("Локальная сеть: --");
+        for (auto *x : {hostLabel_,osLabel_,uptimeLabel_,loadLabel_,networkLabel_}) {
+            x->setObjectName("infoText");
+            x->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        }
+        networkLabel_->setWordWrap(true);
+        il->addWidget(hostLabel_,0,0);
+        il->addWidget(osLabel_,0,1);
+        il->addWidget(uptimeLabel_,1,0);
+        il->addWidget(loadLabel_,1,1);
+        il->addWidget(networkLabel_,2,0,1,2);
+        root->addWidget(info);
+
+        auto *actions = new QHBoxLayout;
+        agentButton_ = new QPushButton("Запустить Telegram-агент");
+        agentButton_->setObjectName("primary");
+        auto *diag = new QPushButton("Обновить процессы");
+        connect(diag,&QPushButton::clicked,this,[this]{refreshProcesses();});
         auto *copyReport = new QPushButton("Скопировать сводку ПК");
         connect(copyReport,&QPushButton::clicked,this,[this]{copyDiagnosticSummary();});
         journalButton_ = new QPushButton("Журнал агента");
         connect(journalButton_,&QPushButton::clicked,this,[this]{showAgentJournal();});
-        actions->addWidget(agentButton_); actions->addWidget(diag); actions->addWidget(copyReport); actions->addWidget(journalButton_); actions->addStretch(); root->addLayout(actions);
-        logLabel_ = new QLabel("Агент использует только Telegram Bot API. Пользовательская Telegram-сессия не требуется."); logLabel_->setObjectName("muted"); logLabel_->setWordWrap(true); root->addWidget(logLabel_); root->addStretch();
+        actions->addWidget(agentButton_);
+        actions->addWidget(diag);
+        actions->addWidget(copyReport);
+        actions->addWidget(journalButton_);
+        actions->addStretch();
+        root->addLayout(actions);
+
+        logLabel_ = new QLabel("Агент использует только Telegram Bot API. Локальные сетевые адреса не отправляются наружу этой панелью.");
+        logLabel_->setObjectName("muted");
+        logLabel_->setWordWrap(true);
+        root->addWidget(logLabel_);
+        root->addStretch();
         connect(agentButton_,&QPushButton::clicked,this,[this]{toggleAgent();});
         return w;
     }
@@ -161,15 +241,15 @@ class MainWindow final : public QMainWindow {
     QWidget *makeTelegram() {
         auto *w = new QWidget; auto *root = new QVBoxLayout(w); root->setContentsMargins(28,26,28,24); root->setSpacing(16);
         auto *h = new QLabel("Telegram и безопасность"); h->setObjectName("pageTitle"); root->addWidget(h);
-        auto *desc = new QLabel("Подключается отдельный бот, созданный через BotFather. NexusPC не входит в ваш личный Telegram и не читает его сессии."); desc->setObjectName("muted"); desc->setWordWrap(true); root->addWidget(desc);
+        auto *desc = new QLabel("Подключается отдельный бот, созданный через BotFather. NexusPC не входит в ваш личный Telegram и не читает его сессии. Токен записывается в системный Secret Service."); desc->setObjectName("muted"); desc->setWordWrap(true); root->addWidget(desc);
         auto *panel = new QFrame; panel->setObjectName("panel"); auto *form = new QGridLayout(panel); form->setContentsMargins(20,20,20,20); form->setVerticalSpacing(14); form->setHorizontalSpacing(16);
-        form->addWidget(new QLabel("Bot Token"),0,0); token_ = new QLineEdit; token_->setEchoMode(QLineEdit::Password); token_->setPlaceholderText("123456789:••••••••••••"); token_->setClearButtonEnabled(true); form->addWidget(token_,0,1);
+        form->addWidget(new QLabel("Bot Token"),0,0); token_ = new QLineEdit; token_->setEchoMode(QLineEdit::Password); token_->setPlaceholderText("Оставьте пустым, чтобы сохранить текущий токен"); token_->setClearButtonEnabled(true); form->addWidget(token_,0,1);
         form->addWidget(new QLabel("Ваш Telegram ID"),1,0); userId_ = new QLineEdit; userId_->setPlaceholderText("Например, 123456789"); form->addWidget(userId_,1,1);
         form->addWidget(new QLabel("Таймер подтверждения"),2,0); countdown_ = new QSpinBox; countdown_->setRange(10,120); countdown_->setSuffix(" сек."); form->addWidget(countdown_,2,1);
         lifecycleNotifications_ = new QCheckBox("Уведомлять, когда ПК становится Online, и при штатном выключении"); form->addWidget(lifecycleNotifications_,3,0,1,2);
         resourceAlerts_ = new QCheckBox("Уведомлять при длительной загрузке CPU/RAM выше 90%"); form->addWidget(resourceAlerts_,4,0,1,2);
         saveButton_ = new QPushButton("Сохранить настройки"); saveButton_->setObjectName("primary"); form->addWidget(saveButton_,5,1); root->addWidget(panel);
-        auto *warning = new QLabel("Хранение: config.json в ~/.config/nexus-pc-control, права доступа 0600. Сейчас токен хранится локально в открытом виде, защищённый правами Unix. Не загружайте этот файл в GitHub и не отправляйте его другим людям."); warning->setObjectName("warning"); warning->setWordWrap(true); root->addWidget(warning); root->addStretch();
+        auto *warning = new QLabel("Bot Token хранится в системном Secret Service (GNOME Keyring или KDE Wallet через org.freedesktop.secrets). config.json содержит только настройки. Если keyring недоступен или заблокирован, сохранение токена завершится ошибкой: открытого текстового fallback нет."); warning->setObjectName("warning"); warning->setWordWrap(true); root->addWidget(warning); root->addStretch();
         connect(saveButton_,&QPushButton::clicked,this,[this]{saveConfig();});
         return w;
     }
@@ -179,34 +259,70 @@ class MainWindow final : public QMainWindow {
         auto *h = new QLabel("Диагностика процессов"); h->setObjectName("pageTitle"); root->addWidget(h);
         auto *sub = new QLabel("Список формируется по данным /proc. Сводка для отправки не содержит Bot Token или Telegram ID."); sub->setObjectName("muted"); root->addWidget(sub);
         processTable_ = new QTableWidget(0,4); processTable_->setHorizontalHeaderLabels({"PID","Процесс","CPU %","RAM MiB"}); processTable_->horizontalHeader()->setSectionResizeMode(1,QHeaderView::Stretch); processTable_->setEditTriggers(QAbstractItemView::NoEditTriggers); processTable_->setSelectionBehavior(QAbstractItemView::SelectRows); processTable_->verticalHeader()->hide(); root->addWidget(processTable_);
-        auto *b = new QPushButton("Обновить список"); connect(b,&QPushButton::clicked,this,[this]{refreshProcesses();}); root->addWidget(b,0,Qt::AlignLeft); return w;
+        processRefreshButton_ = new QPushButton("Обновить список");
+        connect(processRefreshButton_,&QPushButton::clicked,this,[this]{refreshProcesses();});
+        root->addWidget(processRefreshButton_,0,Qt::AlignLeft);
+        return w;
     }
 
     QWidget *makeSettings() {
-        auto *w = new QWidget; auto *root = new QVBoxLayout(w); root->setContentsMargins(28,26,28,24); root->setSpacing(16);
+        auto *w = new QWidget;
+        auto *outer = new QVBoxLayout(w);
+        outer->setContentsMargins(0,0,0,0);
+        auto *scroll = new QScrollArea(w);
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        auto *content = new QWidget;
+        auto *root = new QVBoxLayout(content);
+        root->setContentsMargins(28,26,28,24);
+        root->setSpacing(16);
+
         auto *h = new QLabel("Настройки приложения"); h->setObjectName("pageTitle"); root->addWidget(h);
-        auto *desc = new QLabel("Настройки интерфейса и автоматического запуска. Telegram Token и ID здесь не отображаются и не копируются."); desc->setObjectName("muted"); desc->setWordWrap(true); root->addWidget(desc);
+        auto *desc = new QLabel("Производительность, внешний вид и автоматический запуск. Секреты Telegram здесь не отображаются и не копируются.");
+        desc->setObjectName("muted"); desc->setWordWrap(true); root->addWidget(desc);
 
         auto *panel = new QFrame; panel->setObjectName("panel"); auto *form = new QGridLayout(panel);
-        form->setContentsMargins(20,20,20,20); form->setHorizontalSpacing(18); form->setVerticalSpacing(16);
+        form->setContentsMargins(20,20,20,20); form->setHorizontalSpacing(18); form->setVerticalSpacing(12);
         form->addWidget(new QLabel("Тема интерфейса"),0,0);
         themeChoice_ = new QComboBox; themeChoice_->addItem("Тёмная",0); themeChoice_->addItem("Светлая",1); form->addWidget(themeChoice_,0,1);
-        form->addWidget(new QLabel("Обновление статистики"),1,0);
+        form->addWidget(new QLabel("Системная статистика CPU / RAM / диск"),1,0);
         refreshChoice_ = new QComboBox;
         refreshChoice_->addItem("1,2 секунды",1200); refreshChoice_->addItem("2 секунды",2000); refreshChoice_->addItem("5 секунд",5000);
         form->addWidget(refreshChoice_,1,1);
-        animationsCheck_ = new QCheckBox("Плавные переходы и анимации показателей"); form->addWidget(animationsCheck_,2,0,1,2);
-        saveUiButton_ = new QPushButton("Сохранить настройки интерфейса"); saveUiButton_->setObjectName("primary"); form->addWidget(saveUiButton_,3,1);
-        auto *startupTitle = new QLabel("Автоматический запуск"); startupTitle->setObjectName("pageTitle"); form->addWidget(startupTitle,4,0,1,2);
+        form->addWidget(new QLabel("Обновление локальных сетевых адресов"),2,0);
+        networkRefreshChoice_ = new QComboBox;
+        networkRefreshChoice_->addItem("10 секунд",10000); networkRefreshChoice_->addItem("30 секунд",30000); networkRefreshChoice_->addItem("60 секунд",60000);
+        form->addWidget(networkRefreshChoice_,2,1);
+        form->addWidget(new QLabel("Проверка состояния systemd"),3,0);
+        systemdRefreshChoice_ = new QComboBox;
+        systemdRefreshChoice_->addItem("10 секунд",10000); systemdRefreshChoice_->addItem("30 секунд",30000); systemdRefreshChoice_->addItem("60 секунд",60000);
+        form->addWidget(systemdRefreshChoice_,3,1);
+        animationsCheck_ = new QCheckBox("Плавные переходы и анимации показателей"); form->addWidget(animationsCheck_,4,0,1,2);
+        saveUiButton_ = new QPushButton("Сохранить настройки производительности"); saveUiButton_->setObjectName("primary"); form->addWidget(saveUiButton_,5,1);
+
+        auto *memoryTitle = new QLabel("Память приложения"); memoryTitle->setObjectName("pageTitle"); form->addWidget(memoryTitle,6,0,1,2);
+        processMemoryLabel_ = new QLabel("Текущее потребление NexusPC: измерение...");
+        processMemoryLabel_->setObjectName("infoText"); form->addWidget(processMemoryLabel_,7,0,1,2);
+        processMemoryHistoryLabel_ = new QLabel("История фактических измерений за последнюю минуту собирается...");
+        processMemoryHistoryLabel_->setObjectName("muted"); processMemoryHistoryLabel_->setWordWrap(true); form->addWidget(processMemoryHistoryLabel_,8,0,1,2);
+
+        auto *startupTitle = new QLabel("Автоматический запуск"); startupTitle->setObjectName("pageTitle"); form->addWidget(startupTitle,9,0,1,2);
         agentAutostartCheck_ = new QCheckBox("Запускать Telegram-агент при входе в систему (systemd)");
         agentAutostartCheck_->setToolTip("Включает пользовательскую службу systemd и запускает агента сейчас. При отключении автозапуска уже работающая служба продолжит работать до остановки или завершения сеанса.");
-        form->addWidget(agentAutostartCheck_,5,0,1,2);
+        form->addWidget(agentAutostartCheck_,10,0,1,2);
         guiAutostartCheck_ = new QCheckBox("Открывать окно NexusPC автоматически при входе в систему");
-        form->addWidget(guiAutostartCheck_,6,0,1,2);
-        saveStartupButton_ = new QPushButton("Применить настройки автозапуска"); form->addWidget(saveStartupButton_,7,1);
+        form->addWidget(guiAutostartCheck_,11,0,1,2);
+        saveStartupButton_ = new QPushButton("Применить настройки автозапуска"); form->addWidget(saveStartupButton_,12,1);
         root->addWidget(panel);
-        auto *note = new QLabel("Автозапуск агента и окна независимы. Для работы Telegram после перезагрузки включите автозапуск агента. Окно можно не запускать: служба будет работать в фоне. Уведомления Online/Offline отдельно включаются на вкладке Telegram. Если в журнале есть HTTP 409 Conflict, один Bot Token используется несколькими агентами: до появления Relay каждому компьютеру нужен отдельный токен.");
-        note->setObjectName("muted"); note->setWordWrap(true); root->addWidget(note); root->addStretch();
+
+        auto *note = new QLabel("Что обновляется: системная статистика — по выбранному интервалу; сетевые адреса и состояние systemd — отдельно; список процессов — только вручную по кнопке, с окном измерения около 0,9 секунды. Более редкие проверки уменьшают частоту пробуждений CPU, но почти не влияют на объём RAM. Память GUI и отдельного Telegram-агента измеряется по RSS; история за последнюю минуту показывает фактические минимум, среднее и максимум и хранится только до закрытия приложения.");
+        note->setObjectName("muted"); note->setWordWrap(true); root->addWidget(note);
+        auto *startupNote = new QLabel("Автозапуск агента и окна независимы. Для работы Telegram после перезагрузки включите автозапуск агента. Окно можно не запускать: служба будет работать в фоне. Уведомления Online/Offline отдельно включаются на вкладке Telegram.");
+        startupNote->setObjectName("muted"); startupNote->setWordWrap(true); root->addWidget(startupNote);
+        root->addStretch();
+        scroll->setWidget(content);
+        outer->addWidget(scroll);
+
         connect(saveUiButton_,&QPushButton::clicked,this,[this]{saveUiPreferences();});
         connect(saveStartupButton_,&QPushButton::clicked,this,[this]{saveStartupPreferences();});
         return w;
@@ -215,7 +331,7 @@ class MainWindow final : public QMainWindow {
     QWidget *makeAbout() {
         auto *w = new QWidget; auto *root = new QVBoxLayout(w); root->setContentsMargins(28,26,28,24);
         auto *h = new QLabel("NexusPC Control for Linux"); h->setObjectName("pageTitle"); root->addWidget(h);
-        auto *body = new QLabel("0.5.0 Beta\n\nНативный интерфейс Qt 6.\nСистемная статистика, Telegram Bot API и диагностика.\n\nLinux-агент не использует Telegram Desktop, tdata, MTProto или пользовательские session-файлы.\n\nGUI умеет управлять установленной пользовательской службой systemd; если служба активна, второй процесс агента не запускается."); body->setObjectName("infoText"); body->setWordWrap(true); root->addWidget(body); root->addStretch(); return w;
+        auto *body = new QLabel(QString("%1 Beta\n\nНативный интерфейс Qt 6.").arg(NEXUS_VERSION) + "\nСистемная статистика, Telegram Bot API и диагностика.\n\nLinux-агент не использует Telegram Desktop, tdata, MTProto или пользовательские session-файлы.\n\nGUI умеет управлять установленной пользовательской службой systemd; если служба активна, второй процесс агента не запускается."); body->setObjectName("infoText"); body->setWordWrap(true); root->addWidget(body); root->addStretch(); return w;
     }
 
     static QString styleSheetForTheme(int theme) {
@@ -274,28 +390,41 @@ class MainWindow final : public QMainWindow {
         const int theme = std::clamp(prefs.value("ui/theme", 0).toInt(), 0, 1);
         const int requestedRefresh = prefs.value("ui/refreshIntervalMs", 1200).toInt();
         const int refreshMs = (requestedRefresh == 2000 || requestedRefresh == 5000) ? requestedRefresh : 1200;
+        const int requestedNetwork = prefs.value("performance/networkRefreshIntervalMs", 10000).toInt();
+        const int networkMs = (requestedNetwork == 30000 || requestedNetwork == 60000) ? requestedNetwork : 10000;
+        const int requestedSystemd = prefs.value("performance/systemdRefreshIntervalMs", 10000).toInt();
+        const int systemdMs = (requestedSystemd == 30000 || requestedSystemd == 60000) ? requestedSystemd : 10000;
         animationsEnabled_ = prefs.value("ui/animations", true).toBool();
         if (cpu_) cpu_->animationsEnabled = animationsEnabled_;
         if (ram_) ram_->animationsEnabled = animationsEnabled_;
+        if (disk_) disk_->animationsEnabled = animationsEnabled_;
         loadingUiPreferences_ = true;
         if (themeChoice_) themeChoice_->setCurrentIndex(theme);
         if (refreshChoice_) {
             const int index = refreshChoice_->findData(refreshMs);
             refreshChoice_->setCurrentIndex(index >= 0 ? index : 0);
         }
+        if (networkRefreshChoice_) networkRefreshChoice_->setCurrentIndex(std::max(0, networkRefreshChoice_->findData(networkMs)));
+        if (systemdRefreshChoice_) systemdRefreshChoice_->setCurrentIndex(std::max(0, systemdRefreshChoice_->findData(systemdMs)));
         if (animationsCheck_) animationsCheck_->setChecked(animationsEnabled_);
         loadingUiPreferences_ = false;
         refreshIntervalMs_ = refreshMs;
+        networkRefreshIntervalMs_ = networkMs;
+        systemdRefreshIntervalMs_ = systemdMs;
         refresh_.start(refreshIntervalMs_);
         setStyleSheet(styleSheetForTheme(theme));
         loadStartupPreferences();
     }
 
     void saveUiPreferences() {
-        if (loadingUiPreferences_ || !themeChoice_ || !refreshChoice_ || !animationsCheck_) return;
+        if (loadingUiPreferences_ || !themeChoice_ || !refreshChoice_ || !networkRefreshChoice_ || !systemdRefreshChoice_ || !animationsCheck_) return;
         const int theme = std::clamp(themeChoice_->currentData().toInt(), 0, 1);
         const int refreshMs = refreshChoice_->currentData().toInt();
-        if (refreshMs != 1200 && refreshMs != 2000 && refreshMs != 5000) {
+        const int networkMs = networkRefreshChoice_->currentData().toInt();
+        const int systemdMs = systemdRefreshChoice_->currentData().toInt();
+        if ((refreshMs != 1200 && refreshMs != 2000 && refreshMs != 5000) ||
+            (networkMs != 10000 && networkMs != 30000 && networkMs != 60000) ||
+            (systemdMs != 10000 && systemdMs != 30000 && systemdMs != 60000)) {
             QMessageBox::warning(this, "Настройки интерфейса", "Выбран недопустимый интервал обновления.");
             return;
         }
@@ -303,6 +432,8 @@ class MainWindow final : public QMainWindow {
         prefs.setValue("ui/theme", theme);
         prefs.setValue("ui/refreshIntervalMs", refreshMs);
         prefs.setValue("ui/animations", animationsCheck_->isChecked());
+        prefs.setValue("performance/networkRefreshIntervalMs", networkMs);
+        prefs.setValue("performance/systemdRefreshIntervalMs", systemdMs);
         prefs.sync();
         if (prefs.status() != QSettings::NoError) {
             QMessageBox::critical(this, "Настройки интерфейса", "Не удалось сохранить настройки интерфейса. Проверьте права пользовательского каталога.");
@@ -311,10 +442,13 @@ class MainWindow final : public QMainWindow {
         animationsEnabled_ = animationsCheck_->isChecked();
         if (cpu_) cpu_->animationsEnabled = animationsEnabled_;
         if (ram_) ram_->animationsEnabled = animationsEnabled_;
+        if (disk_) disk_->animationsEnabled = animationsEnabled_;
         refreshIntervalMs_ = refreshMs;
+        networkRefreshIntervalMs_ = networkMs;
+        systemdRefreshIntervalMs_ = systemdMs;
         refresh_.start(refreshIntervalMs_);
         setStyleSheet(styleSheetForTheme(theme));
-        QMessageBox::information(this, "Настройки интерфейса", "Настройки интерфейса сохранены.");
+        QMessageBox::information(this, "Настройки производительности", "Настройки сохранены и применены.");
     }
 
     static QString guiAutostartFilePath() {
@@ -373,24 +507,24 @@ class MainWindow final : public QMainWindow {
     }
 
     void loadStartupPreferences() {
-        refreshSystemdState(true);
+        // Reading systemd state is passive during page load: do it in the worker
+        // so an unavailable user bus cannot freeze the settings page.
         loadingStartupPreferences_ = true;
-        if (agentAutostartCheck_) {
-            agentAutostartCheck_->setChecked(systemdEnabled_);
-            agentAutostartCheck_->setEnabled(systemdLoaded_);
-            if (!systemdLoaded_) agentAutostartCheck_->setToolTip("Пользовательская служба не установлена. Повторно запустите установщик NexusPC.");
-        }
         if (guiAutostartCheck_) guiAutostartCheck_->setChecked(QFileInfo::exists(guiAutostartFilePath()));
+        if (agentAutostartCheck_) {
+            agentAutostartCheck_->setEnabled(false);
+            agentAutostartCheck_->setToolTip("Проверяется состояние пользовательской службы systemd...");
+        }
         loadingStartupPreferences_ = false;
+        refreshSystemdStateAsync(true);
     }
 
     void saveStartupPreferences() {
         if (loadingStartupPreferences_ || !agentAutostartCheck_ || !guiAutostartCheck_) return;
         QString error;
         if (agentAutostartCheck_->isChecked()) {
-            std::string configError;
-            if (!store_.Load(configError)) {
-                QMessageBox::critical(this, "Автозапуск агента", QString::fromStdString(configError));
+            if (configBusy_.load()) {
+                QMessageBox::information(this, "Настройки загружаются", "Дождитесь завершения чтения настроек и Secret Service.");
                 loadStartupPreferences();
                 return;
             }
@@ -487,32 +621,108 @@ class MainWindow final : public QMainWindow {
         return process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
     }
 
-    void refreshSystemdState(bool force = false) {
-        const qint64 now = QDateTime::currentMSecsSinceEpoch();
-        if (!force && lastSystemdCheckMs_ != 0 && now - lastSystemdCheckMs_ < 2500) return;
-        lastSystemdCheckMs_ = now;
-        QByteArray output;
-        const bool ok = callSystemctl({"--user", "show", "--property=LoadState", "--property=ActiveState", "--property=UnitFileState", "nexuspc-control.service"}, &output, 700);
+    void updateStartupControls() {
+        if (agentAutostartCheck_) {
+            loadingStartupPreferences_ = true;
+            agentAutostartCheck_->setChecked(systemdEnabled_);
+            agentAutostartCheck_->setEnabled(systemdLoaded_);
+            if (!systemdLoaded_)
+                agentAutostartCheck_->setToolTip("Пользовательская служба не установлена. Повторно запустите установщик NexusPC.");
+            else
+                agentAutostartCheck_->setToolTip("Управляет пользовательской службой systemd.");
+            loadingStartupPreferences_ = false;
+        }
+    }
+
+    void applySystemdState(bool ok, const QByteArray& output) {
         const QString state = QString::fromLocal8Bit(output);
         systemdLoaded_ = ok && state.contains("LoadState=loaded");
         systemdActive_ = systemdLoaded_ && state.contains("ActiveState=active");
         systemdEnabled_ = systemdLoaded_ && (state.contains("UnitFileState=enabled") ||
             state.contains("UnitFileState=enabled-runtime") || state.contains("UnitFileState=linked"));
+        systemdMainPid_ = 0;
+        if (systemdActive_) {
+            const auto match = QRegularExpression("(?:^|\\n)MainPID=([0-9]+)(?:\\n|$)").match(state);
+            if (match.hasMatch()) {
+                bool pidOk = false;
+                const uint parsed = match.captured(1).toUInt(&pidOk);
+                if (pidOk && parsed > 0 && parsed <= static_cast<uint>(std::numeric_limits<int>::max()))
+                    systemdMainPid_ = static_cast<int>(parsed);
+            }
+        }
+        updateStartupControls();
+    }
+
+    void refreshSystemdStateAsync(bool force = false) {
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        if (systemdRefreshInFlight_) return;
+        if (!force && lastSystemdCheckMs_ != 0 && now - lastSystemdCheckMs_ < systemdRefreshIntervalMs_) return;
+        if (systemdRefreshThread_.joinable()) systemdRefreshThread_.join();
+
+        lastSystemdCheckMs_ = now;
+        systemdRefreshInFlight_ = true;
+        const quint64 generation = ++systemdRefreshGeneration_;
+        try {
+            systemdRefreshThread_ = std::thread([this, generation] {
+                QByteArray output;
+                const bool ok = callSystemctl(
+                    {"--user", "show", "--property=LoadState", "--property=ActiveState",
+                     "--property=UnitFileState", "--property=MainPID", "nexuspc-control.service"},
+                    &output, 700);
+                QMetaObject::invokeMethod(this,
+                    [this, generation, ok, output = std::move(output)]() mutable {
+                        if (generation != systemdRefreshGeneration_) return;
+                        systemdRefreshInFlight_ = false;
+                        applySystemdState(ok, output);
+                        refreshStats();
+                    },
+                    Qt::QueuedConnection);
+            });
+        } catch (...) {
+            systemdRefreshInFlight_ = false;
+            applySystemdState(false, {});
+        }
+    }
+
+    void refreshSystemdState(bool force = false) {
+        if (!force) {
+            refreshSystemdStateAsync(false);
+            return;
+        }
+
+        // Explicit user actions may synchronously refresh service state before
+        // starting/stopping a unit. Passive startup and timer checks never block
+        // the Qt event loop.
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        ++systemdRefreshGeneration_; // invalidate any older queued worker result
+        if (systemdRefreshThread_.joinable()) systemdRefreshThread_.join();
+        systemdRefreshInFlight_ = false;
+        lastSystemdCheckMs_ = now;
+        QByteArray output;
+        const bool ok = callSystemctl(
+            {"--user", "show", "--property=LoadState", "--property=ActiveState",
+             "--property=UnitFileState", "--property=MainPID", "nexuspc-control.service"},
+            &output, 700);
+        applySystemdState(ok, output);
     }
 
     void copyDiagnosticSummary() {
         const auto snapshot = ReadSystemSnapshot();
         QString report;
-        report += "NexusPC Linux 0.5.0 diagnostic summary\n";
+        report += std::string("NexusPC Linux ") + NEXUS_VERSION + " diagnostic summary\n";
         report += "Host: " + QString::fromStdString(snapshot.hostname) + "\n";
         report += "OS: " + QString::fromStdString(snapshot.osName) + "\n";
-        report += "CPU: " + QString::number(snapshot.cpuPercent, 'f', 1) + "%\n";
+        report += "CPU: " + QString::number(snapshot.cpuPercent, 'f', 1) + "% / " + QString::number(snapshot.cpuThreads) + " threads\n";
+        report += "Load average (1/5/15m): " + QString::number(snapshot.load1, 'f', 2) + " / " + QString::number(snapshot.load5, 'f', 2) + " / " + QString::number(snapshot.load15, 'f', 2) + "\n";
         report += "RAM: " + bytes(snapshot.ramUsedBytes) + " / " + bytes(snapshot.ramTotalBytes) + "\n";
-        report += "Disk free: " + bytes(snapshot.diskFreeBytes) + " / " + bytes(snapshot.diskTotalBytes) + "\n";
+        const auto diskUsed = snapshot.diskTotalBytes >= snapshot.diskFreeBytes ? snapshot.diskTotalBytes - snapshot.diskFreeBytes : 0;
+        report += "Root disk used: " + bytes(diskUsed) + " / " + bytes(snapshot.diskTotalBytes) + "\n";
+        report += "Root disk free: " + bytes(snapshot.diskFreeBytes) + "\n";
         report += "Uptime: " + QString::fromStdString(FormatUptime(snapshot.uptimeSeconds)) + "\n";
+        report += "Network (local IPv4 only):\n" + QString::fromStdString(ReadNetworkSummary()) + "\n";
         report += "Telegram Bot Token: excluded\nTelegram ID: excluded\n";
         QApplication::clipboard()->setText(report);
-        QMessageBox::information(this, "Диагностика", "Сводка скопирована. В ней нет Bot Token и Telegram ID, но есть имя компьютера и характеристики системы.");
+        QMessageBox::information(this, "Диагностика", "Сводка скопирована. В ней нет Bot Token и Telegram ID; локальные IPv4-адреса могут считаться чувствительной информацией.");
     }
 
     void requestAgentStop(bool closeWhenFinished) {
@@ -544,31 +754,147 @@ class MainWindow final : public QMainWindow {
     }
 
     void loadConfig() {
-        std::string err; if (!store_.Load(err)) { QMessageBox::critical(this,"Ошибка конфигурации",QString::fromStdString(err)); return; }
-        loading_ = true; token_->clear(); userId_->setText(store_.Get().authorizedUserId>0?QString::number(store_.Get().authorizedUserId):QString()); countdown_->setValue(store_.Get().shutdownCountdownSec);
-        lifecycleNotifications_->setChecked(store_.Get().lifecycleNotificationsEnabled); resourceAlerts_->setChecked(store_.Get().resourceAlertsEnabled); loading_ = false;
-    }
-    void saveConfig() {
-        if (loading_) return;
-        std::string err;
-        const QString t=token_->text().trimmed(), id=userId_->text().trimmed();
-        bool ok=false; const qlonglong uid=id.toLongLong(&ok);
-        if ((!t.isEmpty() && (!QRegularExpression("^[0-9]+:[A-Za-z0-9_-]+$").match(t).hasMatch() || t.size()>256)) || (!id.isEmpty() && (!ok || uid<0))) {
-            QMessageBox::warning(this,"Проверка данных","Проверьте Bot Token и Telegram ID."); return;
+        if (configBusy_.exchange(true)) return;
+        if (configWorker_.joinable()) configWorker_.join();
+        if (saveButton_) saveButton_->setEnabled(false);
+        if (token_) token_->setEnabled(false);
+        if (userId_) userId_->setEnabled(false);
+        if (countdown_) countdown_->setEnabled(false);
+        if (lifecycleNotifications_) lifecycleNotifications_->setEnabled(false);
+        if (resourceAlerts_) resourceAlerts_->setEnabled(false);
+        if (agentButton_) agentButton_->setEnabled(false);
+
+        try {
+            configWorker_ = std::thread([this] {
+                ConfigStore loaded;
+                std::string error;
+                const bool ok = loaded.Load(error);
+                QMetaObject::invokeMethod(this,
+                    [this, ok, error = std::move(error), loaded = std::move(loaded)]() mutable {
+                        configBusy_.store(false);
+                        if (saveButton_) saveButton_->setEnabled(true);
+                        if (token_) token_->setEnabled(true);
+                        if (userId_) userId_->setEnabled(true);
+                        if (countdown_) countdown_->setEnabled(true);
+                        if (lifecycleNotifications_) lifecycleNotifications_->setEnabled(true);
+                        if (resourceAlerts_) resourceAlerts_->setEnabled(true);
+                        if (agentButton_) agentButton_->setEnabled(true);
+                        if (!ok) {
+                            QMessageBox::critical(this, "Ошибка конфигурации", QString::fromStdString(error));
+                            return;
+                        }
+                        store_ = std::move(loaded);
+                        loading_ = true;
+                        token_->clear();
+                        userId_->setText(store_.Get().authorizedUserId > 0
+                            ? QString::number(store_.Get().authorizedUserId) : QString());
+                        countdown_->setValue(store_.Get().shutdownCountdownSec);
+                        lifecycleNotifications_->setChecked(store_.Get().lifecycleNotificationsEnabled);
+                        resourceAlerts_->setChecked(store_.Get().resourceAlertsEnabled);
+                        loading_ = false;
+                    }, Qt::QueuedConnection);
+            });
+        } catch (const std::exception& e) {
+            configBusy_.store(false);
+            if (saveButton_) saveButton_->setEnabled(true);
+            if (token_) token_->setEnabled(true);
+            if (userId_) userId_->setEnabled(true);
+            if (countdown_) countdown_->setEnabled(true);
+            if (lifecycleNotifications_) lifecycleNotifications_->setEnabled(true);
+            if (resourceAlerts_) resourceAlerts_->setEnabled(true);
+            if (agentButton_) agentButton_->setEnabled(true);
+            QMessageBox::critical(this, "Ошибка конфигурации", QString::fromUtf8(e.what()));
         }
-        // Reload first so a Telegram-side toggle made while the GUI was open is not overwritten.
-        if (!store_.Load(err)) { QMessageBox::critical(this,"Ошибка конфигурации",QString::fromStdString(err)); return; }
-        auto &c=store_.Edit(); if (!t.isEmpty()) c.token=t.toStdString(); c.authorizedUserId=id.isEmpty()?0:uid; c.shutdownCountdownSec=countdown_->value();
-        c.lifecycleNotificationsEnabled=lifecycleNotifications_->isChecked(); c.resourceAlertsEnabled=resourceAlerts_->isChecked();
-        if (!store_.Save(err)) { QMessageBox::critical(this,"Ошибка сохранения",QString::fromStdString(err)); return; }
-        token_->clear();
-        refreshSystemdState(true);
-        const bool agentRunning = agent_.state()!=QProcess::NotRunning || systemdActive_;
-        QMessageBox::information(this,"Сохранено", agentRunning
-            ? "Настройки сохранены. Агент уже работает; перезапустите Telegram-агент, чтобы применить изменения."
-            : "Настройки сохранены. Поле токена очищено из интерфейса.");
+    }
+
+    void saveConfig() {
+        if (loading_ || configBusy_.load()) return;
+        std::string error;
+        const QString tokenText = token_->text().trimmed();
+        const QString idText = userId_->text().trimmed();
+        bool idOk = false;
+        const qlonglong userId = idText.toLongLong(&idOk);
+        if ((!tokenText.isEmpty() &&
+             (!QRegularExpression("^[0-9]+:[A-Za-z0-9_-]+$").match(tokenText).hasMatch() || tokenText.size() > 256)) ||
+            (!idText.isEmpty() && (!idOk || userId < 0))) {
+            QMessageBox::warning(this, "Проверка данных", "Проверьте Bot Token и Telegram ID.");
+            return;
+        }
+
+        if (configWorker_.joinable()) configWorker_.join();
+        configBusy_.store(true);
+        const std::string newToken = tokenText.toStdString();
+        const std::int64_t newUserId = idText.isEmpty() ? 0 : static_cast<std::int64_t>(userId);
+        const int newCountdown = countdown_->value();
+        const bool lifecycle = lifecycleNotifications_->isChecked();
+        const bool resourceAlerts = resourceAlerts_->isChecked();
+        saveButton_->setEnabled(false);
+        token_->setEnabled(false);
+        userId_->setEnabled(false);
+        countdown_->setEnabled(false);
+        lifecycleNotifications_->setEnabled(false);
+        resourceAlerts_->setEnabled(false);
+        if (agentButton_) agentButton_->setEnabled(false);
+        saveButton_->setText("Сохранение в системный keyring...");
+
+        try {
+            configWorker_ = std::thread([this, newToken, newUserId, newCountdown, lifecycle, resourceAlerts] {
+                ConfigStore updated;
+                std::string saveError;
+                bool ok = updated.Load(saveError);
+                if (ok) {
+                    auto& config = updated.Edit();
+                    if (!newToken.empty()) config.token = newToken;
+                    config.authorizedUserId = newUserId;
+                    config.shutdownCountdownSec = newCountdown;
+                    config.lifecycleNotificationsEnabled = lifecycle;
+                    config.resourceAlertsEnabled = resourceAlerts;
+                    ok = updated.Save(saveError);
+                }
+                QMetaObject::invokeMethod(this,
+                    [this, ok, saveError = std::move(saveError), updated = std::move(updated)]() mutable {
+                        configBusy_.store(false);
+                        if (saveButton_) {
+                            saveButton_->setEnabled(true);
+                            saveButton_->setText("Сохранить настройки");
+                        }
+                        if (token_) token_->setEnabled(true);
+                        if (userId_) userId_->setEnabled(true);
+                        if (countdown_) countdown_->setEnabled(true);
+                        if (lifecycleNotifications_) lifecycleNotifications_->setEnabled(true);
+                        if (resourceAlerts_) resourceAlerts_->setEnabled(true);
+                        if (agentButton_) agentButton_->setEnabled(true);
+                        if (!ok) {
+                            QMessageBox::critical(this, "Ошибка сохранения", QString::fromStdString(saveError));
+                            return;
+                        }
+                        store_ = std::move(updated);
+                        token_->clear();
+                        refreshSystemdStateAsync(true);
+                        const bool agentRunning = agent_.state()!=QProcess::NotRunning || systemdActive_;
+                        QMessageBox::information(this, "Сохранено", agentRunning
+                            ? "Настройки сохранены. Токен записан в системный keyring; config.json его не содержит. Агент уже работает, поэтому перезапустите его для применения новых параметров."
+                            : "Настройки сохранены. Токен записан в системный keyring; config.json его не содержит.");
+                    }, Qt::QueuedConnection);
+            });
+        } catch (const std::exception& e) {
+            configBusy_.store(false);
+            saveButton_->setEnabled(true);
+            saveButton_->setText("Сохранить настройки");
+            token_->setEnabled(true);
+            userId_->setEnabled(true);
+            countdown_->setEnabled(true);
+            lifecycleNotifications_->setEnabled(true);
+            resourceAlerts_->setEnabled(true);
+            if (agentButton_) agentButton_->setEnabled(true);
+            QMessageBox::critical(this, "Ошибка сохранения", QString::fromUtf8(e.what()));
+        }
     }
     void toggleAgent() {
+        if (configBusy_.load()) {
+            QMessageBox::information(this, "Настройки загружаются", "Дождитесь завершения работы с конфигурацией и системным keyring.");
+            return;
+        }
         refreshSystemdState(true);
         if (agent_.state()!=QProcess::NotRunning) { requestAgentStop(false); return; }
         if (systemdLoaded_) {
@@ -621,32 +947,217 @@ class MainWindow final : public QMainWindow {
         event->accept();
     }
     void refreshProcesses() {
-        const auto rows=ReadTopProcesses(20); processTable_->setRowCount(static_cast<int>(rows.size()));
-        for (int i=0;i<static_cast<int>(rows.size());++i) { const auto &p=rows[static_cast<std::size_t>(i)]; const QStringList vals{QString::number(p.pid),QString::fromStdString(p.name),QString::number(p.cpuPercent,'f',1),QString::number(p.ramMiB,'f',1)}; for(int c=0;c<4;++c) processTable_->setItem(i,c,new QTableWidgetItem(vals[c])); }
+        if (!processTable_ || processRefreshInFlight_) return;
+        if (processRefreshThread_.joinable()) processRefreshThread_.join();
+
+        processRefreshInFlight_ = true;
+        if (processRefreshButton_) {
+            processRefreshButton_->setEnabled(false);
+            processRefreshButton_->setText("Собираю данные...");
+        }
+        processTable_->clearSpans();
+        processTable_->clearContents();
+        processTable_->setRowCount(1);
+        auto *status = new QTableWidgetItem("Сбор списка процессов в фоновом потоке...");
+        processTable_->setItem(0, 0, status);
+        processTable_->setSpan(0, 0, 1, 4);
+
+        try {
+            processRefreshThread_ = std::thread([this] {
+                std::vector<ProcessInfo> rows;
+                std::string error;
+                try {
+                    rows = ReadTopProcesses(20);
+                } catch (const std::exception& e) {
+                    error = e.what();
+                } catch (...) {
+                    error = "Неизвестная ошибка при чтении /proc.";
+                }
+
+                // Queue all widget work back to the Qt GUI thread. The window
+                // joins this worker in its destructor before its QObject dies.
+                QMetaObject::invokeMethod(this,
+                    [this, rows = std::move(rows), error = std::move(error)]() mutable {
+                        processRefreshInFlight_ = false;
+                        if (processRefreshButton_) {
+                            processRefreshButton_->setEnabled(true);
+                            processRefreshButton_->setText("Обновить список");
+                        }
+                        if (!processTable_) return;
+
+                        processTable_->clearSpans();
+                        processTable_->clearContents();
+                        if (!error.empty()) {
+                            processTable_->setRowCount(1);
+                            processTable_->setItem(0, 0, new QTableWidgetItem(
+                                "Ошибка чтения процессов: " + QString::fromStdString(error)));
+                            processTable_->setSpan(0, 0, 1, 4);
+                            return;
+                        }
+                        if (rows.empty()) {
+                            processTable_->setRowCount(1);
+                            processTable_->setItem(0, 0, new QTableWidgetItem("Процессы не найдены."));
+                            processTable_->setSpan(0, 0, 1, 4);
+                            return;
+                        }
+
+                        processTable_->setRowCount(static_cast<int>(rows.size()));
+                        for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
+                            const auto& p = rows[static_cast<std::size_t>(i)];
+                            const QStringList values{
+                                QString::number(p.pid),
+                                QString::fromStdString(p.name),
+                                QString::number(p.cpuPercent, 'f', 1),
+                                QString::number(p.ramMiB, 'f', 1)
+                            };
+                            for (int column = 0; column < 4; ++column)
+                                processTable_->setItem(i, column, new QTableWidgetItem(values[column]));
+                        }
+                    },
+                    Qt::QueuedConnection);
+            });
+        } catch (const std::exception& e) {
+            processRefreshInFlight_ = false;
+            if (processRefreshButton_) {
+                processRefreshButton_->setEnabled(true);
+                processRefreshButton_->setText("Обновить список");
+            }
+            processTable_->clearSpans();
+            processTable_->setRowCount(1);
+            processTable_->setItem(0, 0, new QTableWidgetItem(
+                "Не удалось запустить фоновый поток: " + QString::fromUtf8(e.what())));
+            processTable_->setSpan(0, 0, 1, 4);
+        }
     }
     void refreshStats() {
-        const auto s=ReadSystemSnapshot(); cpu_->setMetric(s.cpuPercent,QString::number(s.cpuPercent,'f',0)+"%",QString::number(s.cpuThreads)+" логических потоков");
-        ram_->setMetric(s.ramPercent,QString::number(s.ramPercent,'f',0)+"%",bytes(s.ramUsedBytes)+" из "+bytes(s.ramTotalBytes));
-        hostLabel_->setText("Компьютер: "+QString::fromStdString(s.hostname)); osLabel_->setText("ОС: "+QString::fromStdString(s.osName)); uptimeLabel_->setText("Аптайм: "+QString::fromStdString(FormatUptime(s.uptimeSeconds))); diskLabel_->setText("Корневой диск: "+bytes(s.diskTotalBytes-s.diskFreeBytes)+" / "+bytes(s.diskTotalBytes));
+        const auto s = ReadSystemSnapshot();
+        if (cpu_) cpu_->setMetric(s.cpuPercent, QString::number(s.cpuPercent,'f',0)+"%", QString::number(s.cpuThreads)+" логических потоков");
+        if (ram_) ram_->setMetric(s.ramPercent, QString::number(s.ramPercent,'f',0)+"%", bytes(s.ramUsedBytes)+" занято из "+bytes(s.ramTotalBytes));
+
+        const std::uint64_t diskUsed = s.diskTotalBytes >= s.diskFreeBytes ? s.diskTotalBytes - s.diskFreeBytes : 0;
+        const double diskPercent = s.diskTotalBytes
+            ? 100.0 * static_cast<double>(diskUsed) / static_cast<double>(s.diskTotalBytes)
+            : 0.0;
+        if (disk_) {
+            disk_->setMetric(diskPercent,
+                s.diskTotalBytes ? QString::number(diskPercent,'f',0)+"%" : "Н/Д",
+                s.diskTotalBytes ? bytes(diskUsed)+" занято · "+bytes(s.diskFreeBytes)+" свободно" : "Не удалось прочитать ёмкость раздела");
+        }
+
+        if (hostLabel_) hostLabel_->setText("Компьютер: "+QString::fromStdString(s.hostname));
+        if (osLabel_) osLabel_->setText("ОС: "+QString::fromStdString(s.osName));
+        if (uptimeLabel_) uptimeLabel_->setText("Аптайм: "+QString::fromStdString(FormatUptime(s.uptimeSeconds)));
+        if (loadLabel_) {
+            loadLabel_->setText("Средняя нагрузка (1 / 5 / 15 мин): "+
+                QString::number(s.load1,'f',2)+" / "+QString::number(s.load5,'f',2)+" / "+QString::number(s.load15,'f',2));
+        }
+
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        if ((processMemoryLabel_ || processMemoryHistoryLabel_) &&
+            (lastProcessMemoryRefreshMs_ == 0 || now - lastProcessMemoryRefreshMs_ >= 5000)) {
+            const std::uint64_t guiRssBytes = ReadCurrentProcessRssBytes();
+            const bool childRunning = agent_.state() != QProcess::NotRunning;
+            const qint64 childPid = childRunning ? agent_.processId() : 0;
+            const int agentPid = childPid > 0 && childPid <= std::numeric_limits<int>::max()
+                ? static_cast<int>(childPid)
+                : (!childRunning && systemdActive_ ? systemdMainPid_ : 0);
+            const std::uint64_t agentRssBytes = agentPid > 0 ? ReadProcessRssBytes(agentPid) : 0;
+            const std::uint64_t totalRssBytes = guiRssBytes + agentRssBytes;
+            const double guiMiB = static_cast<double>(guiRssBytes) / (1024.0 * 1024.0);
+            const double agentMiB = static_cast<double>(agentRssBytes) / (1024.0 * 1024.0);
+            const double totalMiB = static_cast<double>(totalRssBytes) / (1024.0 * 1024.0);
+
+            if (totalRssBytes > 0) {
+                memoryHistoryMiB_.push_back({now, totalMiB});
+                while (!memoryHistoryMiB_.empty() && now - memoryHistoryMiB_.front().first > 60000)
+                    memoryHistoryMiB_.pop_front();
+            }
+            if (processMemoryLabel_) {
+                QString agentText;
+                if (agentPid > 0 && agentRssBytes > 0)
+                    agentText = QString::number(agentMiB, 'f', 1) + " MiB";
+                else if (childRunning || systemdActive_)
+                    agentText = "не удалось измерить";
+                else
+                    agentText = "не запущен";
+                processMemoryLabel_->setText(
+                    "GUI: " + QString::number(guiMiB, 'f', 1) + " MiB · Агент: " + agentText +
+                    " · Сумма RSS: " + QString::number(totalMiB, 'f', 1) + " MiB");
+            }
+            if (processMemoryHistoryLabel_) {
+                if (memoryHistoryMiB_.size() >= 2) {
+                    double minMiB = memoryHistoryMiB_.front().second;
+                    double maxMiB = minMiB;
+                    double sumMiB = 0.0;
+                    for (const auto& sample : memoryHistoryMiB_) {
+                        minMiB = std::min(minMiB, sample.second);
+                        maxMiB = std::max(maxMiB, sample.second);
+                        sumMiB += sample.second;
+                    }
+                    const double avgMiB = sumMiB / static_cast<double>(memoryHistoryMiB_.size());
+                    processMemoryHistoryLabel_->setText(
+                        "Фактические замеры за последнюю минуту (" + QString::number(memoryHistoryMiB_.size()) +
+                        "): минимум " + QString::number(minMiB, 'f', 1) + " · среднее " +
+                        QString::number(avgMiB, 'f', 1) + " · максимум " +
+                        QString::number(maxMiB, 'f', 1) + " MiB. Сумма RSS отдельных процессов может повторно учитывать общие страницы; история хранится только в памяти приложения.");
+                } else {
+                    processMemoryHistoryLabel_->setText("Собирается история RSS: " +
+                        QString::number(memoryHistoryMiB_.size()) + "/12 измерений, интервал 5 секунд.");
+                }
+            }
+            lastProcessMemoryRefreshMs_ = now;
+        }
+
+        if (networkLabel_ && (lastNetworkRefreshMs_ == 0 || now - lastNetworkRefreshMs_ >= networkRefreshIntervalMs_)) {
+            const QString raw = QString::fromStdString(ReadNetworkSummary());
+            QStringList addresses;
+            for (const QString& line : raw.split('\n')) {
+                const QString trimmed = line.trimmed();
+                if (trimmed.startsWith("• ")) addresses.push_back(trimmed.mid(2));
+            }
+            networkSummaryCache_ = addresses.isEmpty()
+                ? "IPv4: активные локальные адреса не найдены"
+                : "IPv4: " + addresses.join(" · ");
+            lastNetworkRefreshMs_ = now;
+        }
+        if (networkLabel_) networkLabel_->setText("Локальная сеть: " + networkSummaryCache_);
+        if (lastUpdatedLabel_) lastUpdatedLabel_->setText("Обновлено: " + QDateTime::currentDateTime().toString("HH:mm:ss"));
+
         refreshSystemdState();
-        const bool childRunning=agent_.state()!=QProcess::NotRunning;
-        const bool running=childRunning || systemdActive_;
-        agentStatus_->setText(systemdActive_?"АГЕНТ РАБОТАЕТ • SYSTEMD":(running?"АГЕНТ РАБОТАЕТ":"АГЕНТ ОСТАНОВЛЕН"));
-        agentStatus_->setProperty("running",running); agentStatus_->style()->unpolish(agentStatus_); agentStatus_->style()->polish(agentStatus_);
-        if (stopRequested_) agentButton_->setText("Остановка агента...");
-        else agentButton_->setText(running?"Остановить Telegram-агент":"Запустить Telegram-агент");
-        if (systemdActive_) logLabel_->setText("Telegram-агент работает через systemd. После входа в систему он запускается независимо от окна NexusPC.");
-        else if (systemdEnabled_) logLabel_->setText("Автозапуск systemd включён, но служба сейчас не активна. Откройте «Журнал агента»: там будет причина (например, неверный токен или HTTP 409 Conflict).");
-        else if (agent_.state()==QProcess::NotRunning && agent_.exitStatus()==QProcess::CrashExit) logLabel_->setText("Агент аварийно завершился. Проверьте конфигурацию и кнопку «Журнал агента».");
+        const bool childRunning = agent_.state() != QProcess::NotRunning;
+        const bool running = childRunning || systemdActive_;
+        if (agentStatus_) {
+            agentStatus_->setText(systemdActive_ ? "АГЕНТ РАБОТАЕТ • SYSTEMD" : (running ? "АГЕНТ РАБОТАЕТ" : "АГЕНТ ОСТАНОВЛЕН"));
+            agentStatus_->setProperty("running", running);
+            agentStatus_->style()->unpolish(agentStatus_);
+            agentStatus_->style()->polish(agentStatus_);
+        }
+        if (agentButton_) {
+            if (stopRequested_) agentButton_->setText("Остановка агента...");
+            else agentButton_->setText(running ? "Остановить Telegram-агент" : "Запустить Telegram-агент");
+        }
+        if (logLabel_) {
+            if (systemdActive_) logLabel_->setText("Telegram-агент работает через systemd. После входа в систему он запускается независимо от окна NexusPC.");
+            else if (systemdEnabled_) logLabel_->setText("Автозапуск systemd включён, но служба сейчас не активна. Откройте «Журнал агента»: там будет причина (например, неверный токен или HTTP 409 Conflict).");
+            else if (agent_.state() == QProcess::NotRunning && agent_.exitStatus() == QProcess::CrashExit) logLabel_->setText("Агент аварийно завершился. Проверьте конфигурацию и кнопку «Журнал агента».");
+        }
     }
+
 public:
+    ~MainWindow() override {
+        // Keep the QObject alive until background workers have queued their
+        // GUI-thread completion callbacks.
+        if (processRefreshThread_.joinable()) processRefreshThread_.join();
+        if (systemdRefreshThread_.joinable()) systemdRefreshThread_.join();
+        if (configWorker_.joinable()) configWorker_.join();
+    }
+
     MainWindow() {
-        setWindowTitle("NexusPC Control"); resize(1120,760); setMinimumSize(850,600);
-        std::string err; (void)store_.Load(err);
+        setWindowTitle("NexusPC Control"); resize(1120,740); setMinimumSize(880,650);
         auto *central=new QWidget; auto *layout=new QHBoxLayout(central); layout->setContentsMargins(0,0,0,0); layout->setSpacing(0);
         auto *side=new QFrame; side->setObjectName("sidebar"); side->setFixedWidth(220); auto *sl=new QVBoxLayout(side); sl->setContentsMargins(16,24,16,18); sl->setSpacing(12);
         auto *brand=new QLabel("NEXUSPC\n<small>CONTROL CENTER</small>"); brand->setObjectName("brand"); sl->addWidget(brand); sl->addSpacing(14);
-        nav_=new QListWidget; nav_->setObjectName("navigation"); for(const auto &x: {"Обзор","Telegram","Диагностика","Настройки","О программе"}) nav_->addItem(x); nav_->setCurrentRow(0); sl->addWidget(nav_); auto *foot=new QLabel("LINUX • BETA 0.5.0"); foot->setObjectName("muted"); sl->addWidget(foot);
+        nav_=new QListWidget; nav_->setObjectName("navigation"); for(const auto &x: {"Обзор","Telegram","Диагностика","Настройки","О программе"}) nav_->addItem(x); nav_->setCurrentRow(0); sl->addWidget(nav_); auto *foot=new QLabel(QString("LINUX • BETA %1").arg(NEXUS_VERSION)); foot->setObjectName("muted"); sl->addWidget(foot);
         pages_=new QStackedWidget; pages_->addWidget(makeDashboard()); pages_->addWidget(makeTelegram()); pages_->addWidget(makeDiagnostics()); pages_->addWidget(makeSettings()); pages_->addWidget(makeAbout());
         layout->addWidget(side); layout->addWidget(pages_,1); setCentralWidget(central);
         connect(nav_,&QListWidget::currentRowChanged,this,[this](int row){switchPage(row);});

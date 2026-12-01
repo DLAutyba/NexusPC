@@ -134,6 +134,12 @@ bool Store::Load() {
         const int64_t requestedTheme = root.GetInt("uiTheme", 0);
         cfg_.uiTheme = (requestedTheme >= 0 && requestedTheme <= 2)
             ? static_cast<int>(requestedTheme) : 0;
+        const int64_t requestedMonitorInterval = root.GetInt("monitorIntervalMs", 1000);
+        cfg_.monitorIntervalMs = (requestedMonitorInterval == 2000 || requestedMonitorInterval == 5000)
+            ? static_cast<int>(requestedMonitorInterval) : 1000;
+        const int64_t requestedInternetInterval = root.GetInt("internetCheckIntervalMs", 30000);
+        cfg_.internetCheckIntervalMs = (requestedInternetInterval == 15000 || requestedInternetInterval == 60000)
+            ? static_cast<int>(requestedInternetInterval) : 30000;
         if (auto* wol = root.Find("wol")) {
             cfg_.wol.mac = util::Utf8ToWide(wol->GetString("mac", ""));
             cfg_.wol.broadcast = util::Utf8ToWide(wol->GetString("broadcast", "255.255.255.255"));
@@ -191,6 +197,8 @@ bool Store::SaveLocked() const {
     root.Set("resourceAlertsEnabled", json::Value::MakeBool(cfg_.resourceAlertsEnabled));
     root.Set("lifecycleNotificationsEnabled", json::Value::MakeBool(cfg_.lifecycleNotificationsEnabled));
     root.Set("uiTheme", json::Value::MakeInt(std::clamp(cfg_.uiTheme, 0, 2)));
+    root.Set("monitorIntervalMs", json::Value::MakeInt(cfg_.monitorIntervalMs));
+    root.Set("internetCheckIntervalMs", json::Value::MakeInt(cfg_.internetCheckIntervalMs));
     json::Value wol = json::Value::MakeObj();
     wol.Set("mac", json::Value::MakeStr(util::WideToUtf8(cfg_.wol.mac)));
     wol.Set("broadcast", json::Value::MakeStr(util::WideToUtf8(cfg_.wol.broadcast)));

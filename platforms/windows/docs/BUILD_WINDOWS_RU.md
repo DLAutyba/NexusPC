@@ -1,13 +1,19 @@
-# Сборка NexusPC ZCode на Windows
+# Сборка NexusPC ZCode 1.7.0 на Windows
 
-## Production-сборка
+## Production-сборка 1.7.0
 
-Для Windows 10/11 x64 нужны CMake 3.20+ и 7-Zip. Visual Studio не обязательна. Если в системе нет Visual Studio C++ или MinGW, скрипт сам предложит скачать переносной MinGW-w64 WinLibs (примерно 105 МБ в архиве), проверит SHA-256 и распакует его в `%LOCALAPPDATA%\NexusPC\toolchains`. Папка общая для Claude- и ZCode-проектов. Системный PATH, реестр и глобальную установку Windows скрипт не меняет.
+Для Windows 10/11 x64 нужны CMake 3.20+, 7-Zip и C++ toolchain. Если Visual Studio 2022 с компонентом Desktop development with C++ не установлена, скрипт предложит скачать переносной MinGW-w64 WinLibs (примерно 105 МБ в архиве), проверит SHA-256 и распакует его в `%LOCALAPPDATA%\NexusPC\toolchains`. Системный PATH и реестр не меняются.
 
-1. Установи только 7-Zip с <https://www.7-zip.org/> или командой `winget install --id 7zip.7zip -e`. CMake у тебя уже установлен, Inno Setup 7 тоже; Visual Studio скачивать не нужно.
-2. Запусти `.\build.bat` из корня проекта в PowerShell.
-3. На запрос о скачивании компилятора ответь `Y`.
-4. После успешной сборки появятся `dist\NexusPCControl.exe` и (если найден Inno Setup 7/6) `dist\NexusPCControl_Setup.exe`.
+1. Установи CMake и 7-Zip, если их ещё нет:
+
+   ```powershell
+   winget install --id Kitware.CMake -e
+   winget install --id 7zip.7zip -e
+   ```
+
+2. MinGW-w64 можно не устанавливать вручную: `build.bat` предложит скачать и подготовит переносной toolchain автоматически. При запрете загрузок (`-NoBootstrap`) уже установленный MinGW должен включать `g++.exe`, `windres.exe` и Ninja или `mingw32-make.exe`.
+3. Inno Setup 6/7 нужен только для создания `NexusPCControl_Setup.exe`. Без него скрипт всё равно соберёт `NexusPCControl.exe`.
+4. Запусти `.\build.bat` из корня проекта в PowerShell. Если появился запрос bootstrap MinGW, ответь `Y`.
 
 Команды:
 

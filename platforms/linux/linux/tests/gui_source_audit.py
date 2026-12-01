@@ -36,7 +36,7 @@ extra_checks = [
     ("GUI starts/stops the user service", '"--user", action, "nexuspc-control.service"' in gui_text),
     ("GUI avoids launching child agent when systemd unit is loaded", "if (systemdLoaded_)" in gui_text),
     ("diagnostic clipboard report excludes secrets", "Telegram Bot Token: excluded" in gui_text and "Telegram ID: excluded" in gui_text),
-    ("diagnostic disk summary avoids unsigned subtraction", "Disk free:" in gui_text and "diskTotalBytes - snapshot.diskFreeBytes" not in gui_text),
+    ("diagnostic disk summary guards unsigned subtraction", "Root disk free:" in gui_text and "snapshot.diskTotalBytes >= snapshot.diskFreeBytes ? snapshot.diskTotalBytes - snapshot.diskFreeBytes : 0" in gui_text),
     ("closing systemd-managed GUI explains background behavior", "оставить Telegram-агент работать в фоне?" in gui_text),
     ("closing systemd-managed GUI can stop the service", '"--user", "stop", "nexuspc-control.service"' in gui_text),
     ("installer requires Qt6 GUI before installing", "nexus-pc-control-gui" in (root / "scripts/install-from-source.sh").read_text(encoding="utf-8")),
@@ -58,6 +58,25 @@ extra_checks = [
 for name, ok in extra_checks:
     print(("PASS" if ok else "FAIL") + ": " + name)
 failed_extra = [name for name, ok in extra_checks if not ok]
-print(f"{len(extra_checks)-len(failed_extra)}/{len(extra_checks)} 0.5.0 GUI/systemd checks passed")
+print(f"{len(extra_checks)-len(failed_extra)}/{len(extra_checks)} baseline GUI/systemd checks passed")
 if failed_extra:
+    raise SystemExit(1)
+
+
+# 0.6.0 dashboard information and startup responsiveness checks.
+system_info_source = (root / "src/system_info.cpp").read_text(encoding="utf-8")
+release_checks = {
+    "dashboard has a separate root-disk metric card": "MetricCard *cpu_{}, *ram_{}, *disk_{};" in source and "disk_->setMetric" in source,
+    "dashboard shows the three load-average intervals": "Средняя нагрузка (1 / 5 / 15 мин)" in source and "s.load15" in source,
+    "dashboard shows local IPv4 addresses": "ReadNetworkSummary()" in source and "Локальная сеть:" in source,
+    "dashboard shows last refresh time": "lastUpdatedLabel_" in source and "Обновлено:" in source,
+    "network refresh is cached instead of running every UI tick": "now - lastNetworkRefreshMs_ >= networkRefreshIntervalMs_" in source,
+    "diagnostic report includes new disk and load metrics": "Root disk free:" in source and "Load average (1/5/15m):" in source,
+    "first CPU sample no longer blocks for 250 ms": "sleep_for(std::chrono::milliseconds(250))" not in system_info_source,
+}
+for name, passed in release_checks.items():
+    print(("PASS" if passed else "FAIL") + ": " + name)
+failed_release = [name for name, passed in release_checks.items() if not passed]
+print(f"{len(release_checks)-len(failed_release)}/{len(release_checks)} 0.6.0 dashboard checks passed")
+if failed_release:
     raise SystemExit(1)

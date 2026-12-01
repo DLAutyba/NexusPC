@@ -16,15 +16,17 @@ struct Config {
 
 class ConfigStore {
 public:
-    bool Load(std::string& error);
+    bool Load(std::string& error, bool repairPermissions = true, bool resolveSecrets = true);
     bool Save(std::string& error) const;
     const Config& Get() const { return config_; }
     Config& Edit() { return config_; }
     const std::string& Path() const { return path_; }
+    bool HasLegacyPlaintextToken() const { return legacyPlaintextToken_; }
     static std::string DefaultPath();
 private:
     Config config_;
     std::string path_;
+    bool legacyPlaintextToken_ = false;
 };
 
 } // namespace nexus

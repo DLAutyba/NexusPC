@@ -8,6 +8,7 @@
 #include <map>
 #include <string>
 #include <memory>
+#include <vector>
 #include <cstdint>
 
 namespace d2d {
@@ -69,6 +70,10 @@ public:
     void UpdateDpi(UINT dpi);
     bool BeginDraw();
     void EndDraw();
+    void PushClip(const D2D1_RECT_F& rect);
+    void PopClip();
+    void PushTranslation(float x, float y);
+    void PopTransform();
     HWND Hwnd() const { return hwnd_; }
 
     // --- primitives ---------------------------------------------------------
@@ -102,6 +107,7 @@ private:
     IDWriteFactory* dwrite_ = nullptr;
     std::map<uint32_t, ID2D1SolidColorBrush*> brushes_;
     std::map<uint32_t, IDWriteTextFormat*> formats_;
+    std::vector<D2D1_MATRIX_3X2_F> transformStack_;
     float dpiScale_ = 1.0f;
 };
 

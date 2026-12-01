@@ -7,6 +7,7 @@
 - CMake 3.20+
 - pkg-config
 - libcurl development package
+- libsecret development package (`libsecret-1`) for Secret Service token storage
 - Qt 6 Widgets development package (optional; required for the GUI target)
 
 The first CI/local target is Linux x86-64. The code avoids architecture-specific instructions and is expected to compile on ARM64, but ARM64 has not yet been validated.
@@ -14,7 +15,7 @@ The first CI/local target is Linux x86-64. The code avoids architecture-specific
 ## Arch / CachyOS dependencies
 
 ```bash
-sudo pacman -S --needed base-devel cmake pkgconf curl qt6-base
+sudo pacman -S --needed base-devel cmake pkgconf curl libsecret qt6-base
 ```
 
 ## Build
@@ -36,7 +37,7 @@ cmake --build build-linux --parallel
 ./linux/tests-smoke.sh
 ```
 
-The smoke test uses a temporary HOME directory and a dummy token. CTest also exercises JSON UTF-8 escaping/round-trip and duplicate-key rejection. No test contacts Telegram or executes system power commands.
+The smoke tests use a temporary HOME and do not require a live Secret Service provider. They verify that the binary refuses to save tokens when secure storage is unavailable and that no token is written to config.json. CTest also exercises JSON UTF-8 escaping/round-trip and duplicate-key rejection. No test contacts Telegram or executes system power commands.
 
 ## Install
 
@@ -48,4 +49,4 @@ The script installs the binary under `~/.local/bin` by default and writes a syst
 
 ## Network and secrets
 
-The production Telegram endpoint is fixed to `https://api.telegram.org`; TLS certificate and hostname verification are enabled, and redirects are disabled. The bot token appears in the Bot API request path as required by Telegram's API, so HTTP requests are never logged. The current Beta stores the token in `config.json` with filesystem mode `0600` and a parent directory mode `0700`. This is access-control protection, not encryption. Secret Service integration is a follow-up task.
+The production Telegram endpoint is fixed to `https://api.telegram.org`; TLS certificate and hostname verification are enabled, and redirects are disabled. The bot token appears in the Bot API request path as required by Telegram's API, so HTTP requests are never logged. The Bot Token is stored through `libsecret` using the freedesktop.org Secret Service D-Bus API. GNOME Keyring and KDE Wallet providers that expose `org.freedesktop.secrets` can be used. The JSON config contains settings only and retains mode `0600` inside a `0700` directory. There is no automatic plaintext fallback: if the Secret Service is unavailable or locked, token save/load fails with an explicit error. On first startup after upgrading from 0.7.0, NexusPC writes the old token to the keyring, reads it back for verification, and only then atomically removes the plaintext field from `config.json`. `--doctor` does not read or migrate the token.

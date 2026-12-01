@@ -118,6 +118,7 @@ bool App::Init() {
     if (!configLoaded)
         logger::Error(MOD, "configuration could not be loaded or secured; token and settings will not be trusted");
 
+    sysmon::MonitorInstance().SetIntervals(cfg.monitorIntervalMs, cfg.internetCheckIntervalMs);
     sysmon::MonitorInstance().Start();
 
     // Pair request -> desktop approval dialog (marshalled to UI thread by window)

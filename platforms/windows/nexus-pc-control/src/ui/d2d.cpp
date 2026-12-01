@@ -136,6 +136,30 @@ bool Renderer::BeginDraw() {
     return true;
 }
 
+void Renderer::PushClip(const D2D1_RECT_F& rect) {
+    if (rt_) rt_->PushAxisAlignedClip(rect, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
+}
+
+void Renderer::PopClip() {
+    if (rt_) rt_->PopAxisAlignedClip();
+}
+
+void Renderer::PushTranslation(float x, float y) {
+    if (!rt_) return;
+    D2D1_MATRIX_3X2_F current{};
+    rt_->GetTransform(&current);
+    transformStack_.push_back(current);
+    current._31 += x;
+    current._32 += y;
+    rt_->SetTransform(current);
+}
+
+void Renderer::PopTransform() {
+    if (!rt_ || transformStack_.empty()) return;
+    rt_->SetTransform(transformStack_.back());
+    transformStack_.pop_back();
+}
+
 void Renderer::EndDraw() {
     if (!rt_) return;
     const HRESULT hr = rt_->EndDraw();

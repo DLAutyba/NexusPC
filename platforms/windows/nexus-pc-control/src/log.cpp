@@ -68,12 +68,27 @@ void Write(Level level, const char* module, const std::string& message) {
     std::lock_guard<std::mutex> lk(g_mutex);
     if (g_dir.empty()) return;
 
-    static std::atomic<bool> rotated{false};
     std::wstring path = g_dir + L"\\app.log";
 
     HANDLE h = CreateFileW(path.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ, nullptr,
                            OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (h == INVALID_HANDLE_VALUE) return;
+
+    // Rotate whenever the active file has crossed the size limit. The old
+    // one-shot latch could miss a later threshold crossing during a long run.
+    LARGE_INTEGER currentSize{};
+    if (GetFileSizeEx(h, &currentSize) && currentSize.QuadPart > static_cast<LONGLONG>(kMaxLogSize)) {
+        CloseHandle(h);
+        h = INVALID_HANDLE_VALUE;
+        const std::wstring backupPath = g_dir + L"\\app.2.log";
+        (void)DeleteFileW(backupPath.c_str());
+        if (!MoveFileExW(path.c_str(), backupPath.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+            // Keep the existing log if the backup move is blocked.
+        }
+        h = CreateFileW(path.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ, nullptr,
+                        OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (h == INVALID_HANDLE_VALUE) return;
+    }
 
     SYSTEMTIME st{};
     GetLocalTime(&st);
@@ -86,21 +101,6 @@ void Write(Level level, const char* module, const std::string& message) {
     DWORD wr = 0;
     if (n > 0) WriteFile(h, line, static_cast<DWORD>(std::min(n, static_cast<int>(sizeof(line) - 1))), &wr, nullptr);
     CloseHandle(h);
-
-    if (!rotated.exchange(true)) {
-        HANDLE h2 = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                                nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-        if (h2 != INVALID_HANDLE_VALUE) {
-            LARGE_INTEGER sz{};
-            if (GetFileSizeEx(h2, &sz) && sz.QuadPart > (LONGLONG)kMaxLogSize) {
-                CloseHandle(h2);
-                DeleteFileW((g_dir + L"\\app.2.log").c_str());
-                MoveFileW(path.c_str(), (g_dir + L"\\app.2.log").c_str());
-            } else {
-                CloseHandle(h2);
-            }
-        }
-    }
 }
 
 void Debug(const char* m, const std::string& msg) { Write(Level::Debug, m, msg); }

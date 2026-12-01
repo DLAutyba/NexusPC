@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 echo ============================================
-echo NexusPC ZCode 1.6.1 - build and install
+echo NexusPC ZCode 1.7.0 - build and install
 echo ============================================
 echo This builds the production version, not the test-only build.
 call "%~dp0build.bat" auto

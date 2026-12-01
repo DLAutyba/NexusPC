@@ -11,7 +11,7 @@ Use GitHub private vulnerability reporting when available. Do not publish workin
 ## Security boundaries
 
 - Telegram bot tokens are bearer credentials. Revoke a suspected exposed token through `@BotFather`.
-- On Windows, token-at-rest protection uses DPAPI (`CurrentUser`) and the application-data directory is protected with a restricted DACL. Linux 0.4.2 Beta currently stores the token in a config file protected by mode `0600` inside a `0700` directory; this is filesystem access control, not encryption. Secret Service/keyring integration is not implemented in Linux Beta.
+- On Windows, token-at-rest protection uses DPAPI (`CurrentUser`) and the application-data directory is protected with a restricted DACL. Linux 0.7.1 stores the Telegram Bot Token through libsecret and the freedesktop.org Secret Service API. The config file contains settings only. A missing or locked provider causes an explicit error; there is no automatic plaintext fallback. Migration from the 0.7.0 token field verifies the keyring copy before atomically removing the plaintext field.
 - Production connections are restricted to HTTPS `api.telegram.org`; HTTP loopback is reserved for tests.
 - Existing webhooks are inspected but not modified or deleted.
 - Only the paired account's private chat is authorised.

@@ -1,4 +1,54 @@
+## [1.7.0] - 2026-11-30 — diagnostics and log rotation
+
+### Added
+- Added a one-click redacted support report on the About page. It includes runtime health and system metrics but excludes tokens, Telegram IDs, installation IDs, host names, local paths and log contents.
+
+### Fixed
+- Enforced the 1 MiB log rotation threshold before each append; the previous one-shot check could miss later growth during a long-running session.
+- Synchronized application, resource, manifest and installer version metadata.
+
+### Validation
+- Static source-contract audits are included. Native Windows compilation, installer creation, clipboard behavior and Windows 10/11 runtime tests remain required.
+
 # Changelog
+
+## [1.6.6] - 2026-11-30 — settings and memory hotfix
+
+### Fixed
+- Added a clipped, mouse-wheel scroll viewport to the Settings page for small windows and high-DPI displays.
+- Replaced the arbitrary ±10% memory estimate with actual 60-second Working Set min/average/max measurements.
+- Kept memory history in process memory only; Telegram and system-control behavior is unchanged.
+
+### Validation
+- Static optimization audit: 16/16 checks passed; release metadata audit: 34/34 checks passed.
+- Native MSVC/MinGW build, Inno Setup packaging and Windows 10/11 runtime checks remain outstanding until run on Windows.
+
+## [1.6.5] - 2026-11-30 — UI and monitoring efficiency
+
+### Improved
+- Reduced the periodic UI refresh timer from 500 ms to 1000 ms, matching the one-second system monitor cadence.
+- Skipped periodic window invalidation while the main window is hidden or minimized; tray-state updates continue on their existing schedule.
+- Consolidated CPU, RAM and uptime snapshot publication under one mutex acquisition in the monitor worker.
+- Added persistent CPU/RAM sampling intervals (1/2/5 seconds) and network reachability checks (15/30/60 seconds), applied live without restarting the app.
+
+### Preserved
+- Telegram commands, callback IDs, pairing, notifications, tray actions, power-control flows, DPAPI storage and configuration format are unchanged.
+
+### Validation
+- Native MSVC/MinGW build, Inno Setup packaging and Windows 10/11 runtime checks remain outstanding until run on Windows.
+
+
+## [1.6.2] - 2026-11-30 — maintenance and release metadata fix
+
+### Fixed
+- Corrected the numeric Windows resource `FILEVERSION` and `PRODUCTVERSION`, which were left at `1.3.0.0` even though the displayed string versions had advanced to `1.6.1.0`.
+- Synchronized CMake, manifest, resource strings, installer metadata and Telegram User-Agent to `1.6.2`.
+
+### Validation
+- Added a release audit that explicitly compares numeric and string version metadata.
+- Extended the existing importer validation with the Windows static release audit and an optional MinGW cross-build attempt. Native MSVC, Inno Setup and runtime checks remain outstanding.
+- No Telegram command, pairing, notification or power-control behavior was intentionally changed in this maintenance update.
+- GUI interaction and live Telegram behavior still require a manual Windows 10/11 runtime check.
 
 ## [1.6.1] - 2026-11-29
 

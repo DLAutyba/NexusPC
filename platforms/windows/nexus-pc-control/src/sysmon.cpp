@@ -9,6 +9,7 @@
 #include <thread>
 #include <exception>
 #include <chrono>
+#include <algorithm>
 #include <mutex>
 
 #pragma comment(lib, "ws2_32.lib")
@@ -60,11 +61,19 @@ void Monitor::Stop() {
         thread_.join();
 }
 
+void Monitor::SetIntervals(uint32_t monitorIntervalMs, uint32_t internetCheckIntervalMs) {
+    if (monitorIntervalMs != 2000 && monitorIntervalMs != 5000) monitorIntervalMs = 1000;
+    if (internetCheckIntervalMs != 15000 && internetCheckIntervalMs != 60000) internetCheckIntervalMs = 30000;
+    monitorIntervalMs_.store(monitorIntervalMs);
+    internetCheckIntervalMs_.store(internetCheckIntervalMs);
+    waitCv_.notify_all();
+}
+
 void Monitor::SetTelegramOnline(bool online) { tgOnline_ = online; }
 void Monitor::SetLastPollOk(uint64_t tick) { lastPollOk_ = tick; }
 void Monitor::RequestInternetCheckNow() {
-    // the probe loop checks this flag every 2s
     internetProbeNow_ = true;
+    waitCv_.notify_all();
 }
 
 Snapshot Monitor::Get() const {
@@ -81,38 +90,44 @@ Snapshot Monitor::Get() const {
 }
 
 void Monitor::SampleCpuRam() {
+    bool hasCpuSample = false;
+    double cpuPercent = 0.0;
     FILETIME idle, kernel, user;
     if (GetSystemTimes(&idle, &kernel, &user)) {
-        uint64_t idleT = ((uint64_t)idle.dwHighDateTime << 32) | idle.dwLowDateTime;
-        uint64_t kernT = ((uint64_t)kernel.dwHighDateTime << 32) | kernel.dwLowDateTime;
-        uint64_t userT = ((uint64_t)user.dwHighDateTime << 32) | user.dwLowDateTime;
-        uint64_t dIdle = idleT - prevIdle_;
-        uint64_t dKern = kernT - prevKernel_;
-        uint64_t dUser = userT - prevUser_;
+        const uint64_t idleT = ((uint64_t)idle.dwHighDateTime << 32) | idle.dwLowDateTime;
+        const uint64_t kernT = ((uint64_t)kernel.dwHighDateTime << 32) | kernel.dwLowDateTime;
+        const uint64_t userT = ((uint64_t)user.dwHighDateTime << 32) | user.dwLowDateTime;
+        const uint64_t dIdle = idleT - prevIdle_;
+        const uint64_t dKern = kernT - prevKernel_;
+        const uint64_t dUser = userT - prevUser_;
         if (prevKernel_ || prevUser_) {
-            uint64_t total = dKern + dUser;
+            const uint64_t total = dKern + dUser;
             if (total > 0) {
-                double pct = 100.0 - (100.0 * (double)dIdle / (double)total);
-                if (pct < 0) pct = 0;
-                if (pct > 100) pct = 100;
-                std::lock_guard<std::mutex> lk(snapMutex_);
-                snap_.cpuPercent = pct;
+                cpuPercent = 100.0 - (100.0 * (double)dIdle / (double)total);
+                cpuPercent = std::clamp(cpuPercent, 0.0, 100.0);
+                hasCpuSample = true;
             }
         }
-        prevIdle_ = idleT; prevKernel_ = kernT; prevUser_ = userT;
+        prevIdle_ = idleT;
+        prevKernel_ = kernT;
+        prevUser_ = userT;
     }
+
     MEMORYSTATUSEX ms{};
     ms.dwLength = sizeof(ms);
-    if (GlobalMemoryStatusEx(&ms)) {
-        std::lock_guard<std::mutex> lk(snapMutex_);
+    const bool hasMemorySample = GlobalMemoryStatusEx(&ms) != FALSE;
+    const uint64_t uptimeSeconds = (uint64_t)(GetTickCount64() / 1000);
+
+    // Publish one coherent sample under a single lock instead of taking up to
+    // three separate locks for CPU, RAM and uptime.
+    std::lock_guard<std::mutex> lk(snapMutex_);
+    if (hasCpuSample) snap_.cpuPercent = cpuPercent;
+    if (hasMemorySample) {
         snap_.ramTotalBytes = ms.ullTotalPhys;
         snap_.ramUsedBytes = ms.ullTotalPhys - ms.ullAvailPhys;
         snap_.ramPercent = ms.dwMemoryLoad;
     }
-    {
-        std::lock_guard<std::mutex> lk(snapMutex_);
-        snap_.uptimeSec = (uint64_t)(GetTickCount64() / 1000);
-    }
+    snap_.uptimeSec = uptimeSeconds;
 }
 
 void Monitor::CheckInternet() {
@@ -184,14 +199,19 @@ void Monitor::ThreadProc() {
 
     uint64_t lastProbe = 0;
     while (running_) {
+        const uint32_t intervalAtStart = monitorIntervalMs_.load();
         {
             std::unique_lock<std::mutex> lk(waitMutex_);
-            waitCv_.wait_for(lk, std::chrono::seconds(1), [this] { return !running_.load(); });
+            waitCv_.wait_for(lk, std::chrono::milliseconds(intervalAtStart), [this, intervalAtStart] {
+                return !running_.load() || monitorIntervalMs_.load() != intervalAtStart ||
+                       internetProbeNow_.load();
+            });
         }
         if (!running_) break;
+        if (monitorIntervalMs_.load() != intervalAtStart) continue;
         SampleCpuRam();
         uint64_t now = GetTickCount64();
-        if (internetProbeNow_.exchange(false) || now - lastProbe >= 30000) {
+        if (internetProbeNow_.exchange(false) || now - lastProbe >= internetCheckIntervalMs_.load()) {
             lastProbe = now;
             CheckInternet();
         }

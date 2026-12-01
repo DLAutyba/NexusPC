@@ -1,59 +1,100 @@
-# NexusPC — дорожная карта
+# NexusPC — дорожная карта версий
 
-Состояние документа: 30 ноября 2026 года. Пункты ниже — направления разработки, а не обещание даты выпуска.
+**Состояние: 1 декабря 2026.** Номера обозначают целевые этапы, не обещанные даты. Версии Windows и Linux нумеруются независимо.
 
 ## Текущее состояние
-
-| Ветка | Текущая архивная версия | Состояние |
+| Ветка | Версия | Статус |
 |---|---:|---|
-| Windows / ZCode | 1.6.1 | Source pre-release; Windows-native build/runtime не подтверждены в текущей среде |
-| Linux | 0.5.0 | Beta source; CLI проверен, Qt6 GUI и полный runtime требуют проверки |
-| Claude GUI | 1.2.0 experimental redesign | Отдельная историческая ветка, не слита с ZCode |
+| Windows / ZCode | 1.7.0 | Source pre-release; нативная сборка/runtime требуют проверки на Windows |
+| Linux | 0.7.1 | Beta source; Secret Service есть в исходниках, production libsecret и D-Bus runtime не подтверждены |
+| Protocol Kit | 0.2.1 | Контрактный draft; транспорт не выбран, Relay отсутствует |
+| Android / iOS / macOS | — | Не реализованы |
 
-## Этап 1 — Linux 1.0.0
+## Windows 1.x
+### 1.8.0 — Regression and diagnostics
+- Закрыть дефекты диагностики, логирования, lifecycle и сетевого восстановления.
+- Регрессии: pairing, DPAPI, Telegram polling/menu, power confirmation, tray, autostart, DPI и safe support report.
+- Проверить Windows 10/11 x64 на чистой системе.
+- Выполнить MSVC и MinGW Release builds, Inno Setup, upgrade/uninstall.
+- Не подключать production Relay.
 
-Цель: довести Linux-ветку до стабильной основы по функциональности, безопасности и реальной эксплуатации.
+### 1.9.0 — Pre-Relay hardening
+- Зафиксировать границу local agent / capabilities / transport adapter.
+- Проверить Device ID, восстановление после потери сети и отказ на неизвестных командах.
+- Подготовить интерфейс адаптера без включения Relay.
+- Закрыть Windows 10/11 regression matrix.
 
-- Сверить функциональность Linux с согласованным набором возможностей Windows.
-- Реализовать постоянный Installation ID и единый device lifecycle.
-- Добавить безопасное хранение токена через Secret Service/KWallet вместо открытого JSON.
-- Скомпилировать и протестировать Qt6 GUI на целевых системах.
-- Провести runtime-проверки на CachyOS/KDE и хотя бы одном чистом Linux-дистрибутиве.
-- Проверить установку, удаление, автозапуск, журналы и восстановление после сетевых ошибок.
-- Выпускать 1.0.0 только после закрытия проверочного списка.
+## Linux 0.x → 1.0.0
+### 0.8.0 — Secret Service integration verification
+- Собрать production backend с libsecret development files и обязательным `NEXUS_REQUIRE_LIBSECRET=ON`.
+- D-Bus runtime на GNOME Keyring и KDE Wallet, включая locked/missing provider.
+- Проверить миграцию 0.7.0: write → read-back → exact compare → атомарное удаление plaintext token.
+- При отказе keyring старый config остаётся целым; plaintext fallback отсутствует.
+- Собрать Qt6 GUI; проверить worker thread, закрытие окна и запуск службы.
+- Проверить `--doctor`, логи и отсутствие секретов.
 
-## Этап 2 — Relay / multi-device 1.5.0
+### 0.9.0 — Release candidate
+- Установка, обновление, удаление и повторная установка.
+- systemd user service и XDG Autostart после logout/login и reboot.
+- Recovery при сетевых ошибках, остановке D-Bus, locked keyring и crash агента.
+- Telegram Bot API E2E с отдельным тестовым ботом.
+- CachyOS/KDE Plasma, Arch Linux, Debian/Ubuntu.
+- GUI/CLI runtime; screenshot/power actions с явным подтверждением.
 
-Цель: безопасно управлять несколькими установками через одну Telegram-точку входа.
+### 1.0.0 — Stable single-node
+Только после production libsecret build, реальной keyring migration, Qt6 GUI build/runtime, installer lifecycle, systemd/XDG, Telegram E2E, security review и воспроизводимого release package. Статического аудита недостаточно для stable.
 
-- Центральный Relay с одним Telegram polling ingress.
-- Исходящие аутентифицированные соединения от агентов к Relay.
-- Уникальные Device ID, привязка устройства и отзыв доступа.
-- Состояния Online/Offline и Last Seen.
-- Меню устройств в Telegram с отдельными настройками для каждого устройства.
-- Ограничение команд allowlist-ом; никакого произвольного shell/PowerShell.
-- Документированные протокол, ротация ключей и сценарии восстановления.
+## Protocol Kit
+### 0.3 — Transport decision
+- Один mock workflow для WebSocket и gRPC: hello, heartbeat, read-only command/result, disconnect/reconnect.
+- Сравнить dependency footprint, idle CPU/RAM, reconnect success, поведение после сна/смены сети и firewall/proxy.
+- Принять ADR; до этого WebSocket и gRPC остаются кандидатами.
+- Описать TLS/server identity, device authentication, framing, version negotiation, backoff+jitter, keepalive, timeouts и лимиты.
+- Добавить replay protection, duplicate-delivery handling и план key rotation.
+- Заменить общий `command.result.data` на action-specific allowlisted schemas.
 
-## Этап 3 — Windows 2.0.0
+### 0.4 — Mock Relay
+- Локальный mock Relay без публичного production deployment.
+- Два тестовых клиента, общие fixtures для Windows/Linux.
+- Pairing challenge/proof, одноразовое потребление кода, rate limiting, revoke и reconnect.
+- Server ACL из authenticated session, не из payload агента.
+- Негативные проверки на подмену аккаунта/устройства, истёкшие и повторные сообщения.
+- Без shell/exec/PowerShell/Bash.
 
-Цель: подключить Windows-агент к общей Relay-архитектуре без потери локальной безопасности и UX.
+## Multi-device Relay
+### Linux 1.1.0–1.2.0 — foundation
+- Один центральный Telegram Bot API polling ingress.
+- User accounts, device registry, device identity и server-side ACL context.
+- Исходящие аутентифицированные TLS-соединения от агентов.
+- Одноразовый короткоживущий pairing code + proof-of-possession, rate limiting и revoke.
+- Команды и результаты адресуются account/device.
+- Online/Offline, Last Seen и изоляция устройств разных пользователей.
+- Reconnect, heartbeat, key rotation и восстановление сессии.
 
-- Relay transport и device identity.
-- Совместимое меню устройств.
-- Регрессионные тесты Windows lifecycle, DPAPI, pairing и power confirmation.
-- Нативная Windows-сборка и тестирование установщика в CI.
+### Linux 1.3.0–1.5.0 — hardening
+- Меню устройств в Telegram и независимые настройки узлов.
+- ACL-проверка каждого запроса, команды и результата.
+- Re-auth для чувствительных действий, аудит безопасности, graceful upgrade.
+- E2E нескольких пользователей и устройств.
+- Linux 1.5.0 — первая полноценная Relay/multi-device фаза.
 
-## Правила релизов
+### Windows 2.0.0 — Relay client
+- Подключить Windows к зафиксированному контракту и транспорту.
+- Сохранить DPAPI, local policy, pairing approvals и power confirmations.
+- Device identity, pairing/revoke и адресация команд.
+- Windows 10/11, MSVC/MinGW, installer upgrade/rollback.
+- Проверить Windows и Linux узлы через один Telegram ingress без конфликта polling.
 
-- Версия не объявляется стабильной только на основании статического аудита.
-- Каждый крупный релиз сопровождается CHANGELOG, README, проверочным отчётом и SHA-256.
-- Windows и Linux версии нумеруются независимо.
-- Старые ZIP остаются в истории и не перезаписываются.
-- Экспериментальные ветки явно маркируются как experimental.
+## Android / iOS / macOS
+После стабилизации Relay:
+- Android 1.0.0 — мобильный status/control client с учётом background limits.
+- iOS 1.0.0 — мобильный клиент с учётом ограничений фоновых соединений/уведомлений.
+- macOS 1.0.0 — отдельный local agent на общем протоколе с нативной моделью прав.
 
-
-## Локализация интерфейсов
-
-**Запланировано для следующих обновлений Windows и Linux:** переключатель RU/EN в настройках приложений с сохранением выбора. Локализация должна охватывать не только подписи окон, но и диалоги, подсказки, системные уведомления и ответы Telegram-бота. Переключение не должно менять язык системных логов, команд API, имён файлов или диагностических идентификаторов. По умолчанию использовать сохранённую настройку, а при первом запуске — язык ОС с безопасным fallback на английский.
-
-Сайт уже получает независимый RU/EN переключатель с сохранением выбора в браузере.
+## Общие правила выпуска
+1. Windows и Linux имеют независимые версии и changelog.
+2. Каждый релиз содержит source, release notes, validation report и SHA-256.
+3. Исторические ZIP не перезаписываются.
+4. Static audit, build, GUI/runtime и live E2E фиксируются отдельно.
+5. Stable разрешён только после полного acceptance checklist.
+6. Все действия allowlisted; произвольный удалённый shell не является целью.

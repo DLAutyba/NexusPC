@@ -2,11 +2,13 @@
 
 A standalone Windows desktop application with a Direct2D dashboard and system-tray agent. It lets one authorised Telegram account monitor and control its own Windows PC through a Telegram bot created by the PC owner.
 
-> **Status:** NexusPC ZCode 1.6.1 source pre-release and incremental source update of 1.5.5. Historically, the 1.5.0 branch uses the user-tested 1.3.0 baseline and selectively incorporates reviewed diagnostics from the unverified 1.4.0 snapshot. Windows-native compilation and runtime validation have not been performed in the current environment. The ZIP contains source, not a signed or prebuilt EXE.
+> **Status:** NexusPC ZCode 1.7.0 stability source candidate. It adds a redacted one-click support report and fixes ongoing log rotation. The 1.6.6 scrollable settings and measured Working Set history remain included. Static source audits are included; Windows-native compilation, installer packaging and runtime validation have not yet been performed for this candidate. The ZIP contains source, not a signed or prebuilt EXE.
 
 ## Telegram menu in 1.6.1
 
 The `/start` home screen is limited to five entries: Status, Diagnostics, Management, Notifications and Help. Details live in nested pages with Back navigation. Navigation edits the existing Telegram message; the existing text commands and guarded shutdown/restart confirmation flow remain available.
+
+Release review: [`docs/WINDOWS_1.7.0_REVIEW_RU.md`](docs/WINDOWS_1.7.0_REVIEW_RU.md).
 
 ## Features
 
@@ -23,6 +25,7 @@ The `/start` home screen is limited to five entries: Status, Diagnostics, Manage
 - Shutdown/restart confirmation with single-use callbacks and a cancellation window.
 - Optional Wake-on-LAN support.
 - Local Telegram API mock server and E2E driver for development.
+- Redacted support report with system/agent health; secrets and identifying values are deliberately omitted.
 
 ## Security model and limitations
 
@@ -35,6 +38,10 @@ The `/start` home screen is limited to five entries: Status, Diagnostics, Manage
 - A powered-off PC cannot receive Telegram commands. Wake-on-LAN depends on firmware, network adapter and local network configuration.
 - The installer is not code-signed. Do not bypass SmartScreen warnings unless you built the app yourself or verified the release source and checksum.
 - DPAPI protects stored tokens for the current Windows account; it is not protection against malware running as that user.
+
+## Performance settings (1.6.6)
+
+The Settings page lets users choose CPU/RAM sampling (1, 2 or 5 seconds) and Telegram-endpoint reachability checks (15, 30 or 60 seconds). Values are persisted and applied live. The page also shows the process Working Set and measured min/average/max values from the last 60 seconds; sampling cadence primarily changes CPU wakeups rather than RAM allocation. The Settings page supports mouse-wheel scrolling on smaller screens.
 
 ## Build on Windows
 

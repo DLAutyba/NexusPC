@@ -1,5 +1,5 @@
 #define MyAppName "Nexus PC Control ZCode"
-#define MyAppVersion "1.6.1"
+#define MyAppVersion "1.7.0"
 #define MyAppPublisher "NexusPC ZCode contributors"
 #define MyAppExe "NexusPCControl.exe"
 
@@ -8,7 +8,7 @@ AppId={{7D49A6B1-2D2E-4C5A-9C3E-19DAB17C9301}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-VersionInfoVersion=1.6.1.0
+VersionInfoVersion=1.7.0.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription=Nexus PC Control ZCode installer
 VersionInfoProductName={#MyAppName}
@@ -29,7 +29,7 @@ OutputBaseFilename=NexusPCControl_Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-InfoBeforeFile=..\docs\RELEASE_NOTES_1.6.1_RU.txt
+InfoBeforeFile=..\docs\RELEASE_NOTES_1.7.0_RU.txt
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -46,8 +46,8 @@ Source: "..\START_HERE_RU.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\PRIVACY.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\SECURITY.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\docs\RELEASE_NOTES_1.6.1_RU.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\docs\RELEASE_NOTES_1.6.1_RU.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\docs\RELEASE_NOTES_1.7.0_RU.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\docs\RELEASE_NOTES_1.7.0_RU.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]

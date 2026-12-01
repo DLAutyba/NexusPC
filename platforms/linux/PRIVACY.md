@@ -4,7 +4,7 @@ NexusPC ZCode is intended to manage the computer on which it is installed. The W
 
 ## Local data
 
-On Windows, the Telegram bot token is encrypted using Windows DPAPI for the current Windows user. Application settings and logs are stored locally under the user's application-data directory, protected by a Windows DACL. On Linux 0.4.2 Beta, the token is stored as plaintext in `~/.config/nexus-pc-control/config.json` (or the configured XDG directory), with mode `0600` and a dedicated parent directory mode `0700`. Those Linux permissions restrict other local users, but they are **not encryption**; Secret Service/keyring support is not implemented yet. Do not commit local configuration or runtime directories to source control.
+On Windows, the Telegram bot token is encrypted using Windows DPAPI for the current Windows user. Application settings and logs are stored locally under the user's application-data directory, protected by a Windows DACL. On Linux 0.7.1 Beta, the Telegram Bot Token is stored through the freedesktop.org Secret Service API using libsecret, backed by the desktop keyring provider (for example GNOME Keyring or KDE Wallet when it exposes `org.freedesktop.secrets`). The JSON config stores settings only and is protected with mode `0600` in a `0700` directory. If the Secret Service is unavailable or locked, token access fails explicitly; NexusPC does not silently fall back to plaintext storage. Existing 0.7.0 plaintext tokens are migrated only after keyring write and read-back verification. Do not commit local configuration or runtime directories to source control.
 
 ## Network traffic
 

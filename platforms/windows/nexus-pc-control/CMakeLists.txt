@@ -3,7 +3,7 @@ cmake_policy(SET CMP0091 NEW)
 # Statically link the MSVC runtime so the end-user installer does not depend
 # on a separately installed Visual C++ Redistributable.
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-project(NexusPCControl VERSION 1.6.1 LANGUAGES CXX RC)
+project(NexusPCControl VERSION 1.7.0 LANGUAGES CXX RC)
 
 # GNU windres passes RC include directories through an intermediate
 # preprocessor command line. Paths with spaces can be split there. Generated
@@ -45,7 +45,7 @@ configure_file(src/res/app.rc.in "${NEXUS_GENERATED_RESOURCE_DIR}/app.rc" @ONLY)
 target_sources(NexusPCControl PRIVATE "${NEXUS_GENERATED_RESOURCE_DIR}/app.rc")
 
 target_include_directories(NexusPCControl PRIVATE src)
-target_compile_definitions(NexusPCControl PRIVATE UNICODE _UNICODE NOMINMAX WINVER=0x0A00 _WIN32_WINNT=0x0A00)
+target_compile_definitions(NexusPCControl PRIVATE UNICODE _UNICODE NOMINMAX WINVER=0x0A00 _WIN32_WINNT=0x0A00 NEXUS_VERSION="${PROJECT_VERSION}")
 if(NEXUS_ENABLE_TEST_CLI)
     target_compile_definitions(NexusPCControl PRIVATE NEXUS_ENABLE_TEST_CLI=1)
 endif()

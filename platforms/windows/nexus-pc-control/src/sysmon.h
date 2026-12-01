@@ -27,9 +27,10 @@ struct Snapshot {
 
 class Monitor {
 public:
-    // Starts the sampling thread (CPU/RAM every 2s, internet probe every 30s)
+    // Starts the sampling thread using the persisted CPU/RAM and network intervals.
     void Start();
     void Stop();
+    void SetIntervals(uint32_t monitorIntervalMs, uint32_t internetCheckIntervalMs);
 
     // Thread-safe snapshot read
     Snapshot Get() const;
@@ -48,6 +49,8 @@ private:
 
     std::atomic<bool> running_{false};
     std::atomic<bool> internetProbeNow_{false};
+    std::atomic<uint32_t> monitorIntervalMs_{1000};
+    std::atomic<uint32_t> internetCheckIntervalMs_{30000};
     // CPU sampling state
     uint64_t prevIdle_ = 0, prevKernel_ = 0, prevUser_ = 0;
     uint32_t cpus_ = 1;

@@ -31,6 +31,8 @@ struct ProcessInfo {
 
 SystemSnapshot ReadSystemSnapshot();
 std::vector<ProcessInfo> ReadTopProcesses(std::size_t limit = 10);
+std::uint64_t ReadCurrentProcessRssBytes();
+std::uint64_t ReadProcessRssBytes(int pid);
 std::string FormatBytes(std::uint64_t bytes);
 std::string FormatUptime(std::uint64_t seconds);
 std::string ReadDiskSummary();

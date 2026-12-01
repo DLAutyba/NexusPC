@@ -16,13 +16,19 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <windowsx.h>
+#include <psapi.h>
 #include <shellapi.h>
 #include <cmath>
+#include <cstddef>
 #include <cwchar>
 #include <algorithm>
+#include <array>
+#include <deque>
 #include <functional>
 #include <exception>
 #include <string>
+#include <sstream>
+#include <iomanip>
 #include <cstring>
 
 #pragma comment(lib, "shell32.lib")
@@ -55,6 +61,42 @@ static bool CopyTextToClipboard(HWND owner, const std::wstring& text) {
     return copied;
 }
 
+// A deliberately redacted support summary: never include the Bot Token,
+// Telegram user ID, installation ID, computer name, config path, or log data.
+static std::wstring BuildSupportReport() {
+    const auto cfg = config::StoreInstance().Snapshot();
+    const auto snap = sysmon::MonitorInstance().Get();
+    std::wostringstream out;
+    out << L"NexusPC Windows " << util::Utf8ToWide(NEXUS_VERSION) << L"\r\n";
+    out << L"Platform: Windows x64\r\n";
+    out << L"CPU load: " << std::fixed << std::setprecision(1) << snap.cpuPercent << L"%\r\n";
+    out << L"RAM load: " << snap.ramPercent << L"%";
+    if (snap.ramTotalBytes > 0) {
+        const double usedMiB = static_cast<double>(snap.ramUsedBytes) / (1024.0 * 1024.0);
+        const double totalMiB = static_cast<double>(snap.ramTotalBytes) / (1024.0 * 1024.0);
+        out << L" (" << usedMiB << L" / " << totalMiB << L" MiB)";
+    }
+    out << L"\r\nUptime: " << util::FormatUptime(snap.uptimeSec) << L"\r\n";
+    out << L"Internet: "
+        << (snap.net == sysmon::NetState::Online ? L"online" :
+            snap.net == sysmon::NetState::Offline ? L"offline" : L"unknown") << L"\r\n";
+    out << L"Telegram polling: "
+        << (snap.tg == sysmon::TgState::Online ? L"online" :
+            snap.tg == sysmon::TgState::Offline ? L"offline" : L"unknown") << L"\r\n";
+    out << L"Agent worker: " << (snap.agentHealthy ? L"healthy" : L"not reported healthy") << L"\r\n";
+    if (snap.lastPollOkTick > 0) {
+        const uint64_t now = GetTickCount64();
+        const uint64_t ageSec = now >= snap.lastPollOkTick ? (now - snap.lastPollOkTick) / 1000 : 0;
+        out << L"Last successful Telegram poll: " << ageSec << L" sec ago\r\n";
+    } else {
+        out << L"Last successful Telegram poll: not recorded\r\n";
+    }
+    out << L"Bot token configured: " << (cfg.tokenEnc.empty() ? L"no" : L"yes") << L"\r\n";
+    out << L"Telegram account paired: " << (cfg.authorizedUserId > 0 ? L"yes" : L"no") << L"\r\n";
+    out << L"Support report is redacted; secrets and personal identifiers are omitted.\r\n";
+    return out.str();
+}
+
 static const UINT kMsgTray    = WM_APP + 102;
 static const UINT kMsgPairReq = WM_APP + 100;
 static const UINT kMsgTestRes = WM_APP + 101;
@@ -64,6 +106,48 @@ static const UINT kMsgUninstallExit = WM_APP + 105;
 static constexpr UINT_PTR kUiTimerId = 1;
 static constexpr UINT_PTR kPageFadeTimerId = 2;
 static UINT gTaskbarCreatedMessage = 0;
+
+static std::wstring CurrentProcessMemorySummaryText() {
+    static uint64_t lastSampleTick = 0;
+    static std::wstring cachedText;
+    static std::deque<std::pair<uint64_t, double>> history;
+    const uint64_t now = GetTickCount64();
+    if (!cachedText.empty() && now - lastSampleTick < 5000) return cachedText;
+
+    PROCESS_MEMORY_COUNTERS_EX counters{};
+    counters.cb = sizeof(counters);
+    if (!GetProcessMemoryInfo(GetCurrentProcess(),
+            reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&counters), sizeof(counters))) {
+        cachedText = L"Память NexusPC: измерение через Windows недоступно.";
+        lastSampleTick = now;
+        return cachedText;
+    }
+    const double currentMiB = static_cast<double>(counters.WorkingSetSize) / (1024.0 * 1024.0);
+    history.emplace_back(now, currentMiB);
+    while (!history.empty() && now - history.front().first > 60000) history.pop_front();
+
+    std::wostringstream out;
+    out << std::fixed << std::setprecision(1)
+        << L"RAM: " << currentMiB << L" MiB WS | ";
+    if (history.size() >= 2) {
+        double minimum = history.front().second;
+        double maximum = minimum;
+        double sum = 0.0;
+        for (const auto& sample : history) {
+            minimum = std::min(minimum, sample.second);
+            maximum = std::max(maximum, sample.second);
+            sum += sample.second;
+        }
+        const double average = sum / static_cast<double>(history.size());
+        out << L"60 с min " << minimum << L" / avg " << average << L" / max "
+            << maximum << L" MiB (n=" << history.size() << L").";
+    } else {
+        out << L"60 с: сбор истории " << history.size() << L"/12 (каждые 5 с).";
+    }
+    cachedText = out.str();
+    lastSampleTick = now;
+    return cachedText;
+}
 
 // ---------------------------------------------------------------------------
 // Widget framework
@@ -92,6 +176,54 @@ struct Widget {
     }
     virtual bool Clickable() const { return false; }
     virtual void OnClick(class MainWindow& w) {}
+};
+
+struct ScrollViewport final : Widget {
+    float contentHeight = 0.0f;
+    float offset = 0.0f;
+
+    float MaxOffset() const { return std::max(0.0f, contentHeight - (rc.bottom - rc.top)); }
+    void ScrollBy(float delta) {
+        const float next = std::clamp(offset + delta, 0.0f, MaxOffset());
+        offset = next;
+    }
+
+    void Draw(d2d::Renderer& r) override {
+        r.PushClip(rc);
+        r.PushTranslation(0.0f, -offset);
+        for (auto& child : children)
+            if (child->visible) child->Draw(r);
+        r.PopTransform();
+        r.PopClip();
+
+        const float viewHeight = rc.bottom - rc.top;
+        if (contentHeight > viewHeight && viewHeight > 0.0f) {
+            const float trackX = rc.right - 5.0f;
+            const float trackTop = rc.top + 4.0f;
+            const float trackBottom = rc.bottom - 4.0f;
+            const float trackHeight = trackBottom - trackTop;
+            const float thumbHeight = std::max(28.0f, trackHeight * viewHeight / contentHeight);
+            const float travel = std::max(0.0f, trackHeight - thumbHeight);
+            const float ratio = MaxOffset() > 0.0f ? offset / MaxOffset() : 0.0f;
+            const float thumbTop = trackTop + travel * ratio;
+            r.FillRoundRect(D2D1::RectF(trackX, trackTop, trackX + 3.0f, trackBottom), 2.0f,
+                            d2d::colors::BarTrack());
+            r.FillRoundRect(D2D1::RectF(trackX, thumbTop, trackX + 3.0f, thumbTop + thumbHeight), 2.0f,
+                            d2d::colors::AccentDim());
+        }
+    }
+
+    Widget* HitTest(float x, float y) override {
+        if (!d2d::InRect(rc, x, y)) return nullptr;
+        if (x >= rc.right - 10.0f) return this;
+        const float contentY = y + offset;
+        for (auto it = children.rbegin(); it != children.rend(); ++it) {
+            if ((*it)->visible) {
+                if (auto* hit = (*it)->HitTest(x, contentY)) return hit;
+            }
+        }
+        return this;
+    }
 };
 
 struct Label : Widget {
@@ -462,7 +594,7 @@ bool MainWindow::Create(HINSTANCE hInst) {
 
     if (!gTaskbarCreatedMessage) gTaskbarCreatedMessage = RegisterWindowMessageW(L"TaskbarCreated");
     AddTrayIcon();
-    SetTimer(hwnd_, kUiTimerId, 500, nullptr);
+    SetTimer(hwnd_, kUiTimerId, 1000, nullptr);
     RebuildPage();
     logger::InfoW(MOD, L"main window created; hwnd=" + std::to_wstring(reinterpret_cast<uintptr_t>(hwnd_)) +
                   L"; thread=" + std::to_wstring(GetCurrentThreadId()));
@@ -661,7 +793,10 @@ void MainWindow::ToggleTokenVisibility() {
     InvalidateRect(tokenEdit_, nullptr, TRUE);
     if (tokenVisibilityButton_)
         tokenVisibilityButton_->text = tokenVisible_ ? L"Скрыть" : L"Показать";
-    if (hwnd_) InvalidateRect(hwnd_, nullptr, FALSE);
+    // A hidden/minimized window is served by the tray and does not need
+    // periodic painting. The timer still refreshes tray state above.
+    if (hwnd_ && IsWindowVisible(hwnd_) && !IsIconic(hwnd_))
+        InvalidateRect(hwnd_, nullptr, FALSE);
 }
 
 // ---------------------------------------------------------------------------
@@ -1509,6 +1644,7 @@ void MainWindow::BuildSecurity(std::vector<std::unique_ptr<Widget>>& out,
 
 void MainWindow::BuildSettings(std::vector<std::unique_ptr<Widget>>& out,
                                const D2D1_RECT_F& area) {
+    const size_t contentStart = out.size();
     float y = area.top;
     auto title = std::make_unique<Label>();
     title->rc = D2D1::RectF(area.left, y, area.right, y + 34);
@@ -1661,6 +1797,82 @@ void MainWindow::BuildSettings(std::vector<std::unique_ptr<Widget>>& out,
             });
     }
     out.push_back(std::move(bcard));
+    y += 322.0f;
+
+    auto perfCard = std::make_unique<Card>();
+    perfCard->rc = D2D1::RectF(area.left, y, area.right, y + 202.0f);
+    perfCard->title = L"Производительность и потребление памяти";
+    {
+        const auto current = config::StoreInstance().Snapshot();
+        const float left = area.left + 16.0f;
+        const float right = area.right - 16.0f;
+        const float buttonStart = left + 270.0f;
+        const float buttonGap = 8.0f;
+        const float buttonWidth = std::max(72.0f, (right - buttonStart - buttonGap * 2.0f) / 3.0f);
+
+        auto addIntervalRow = [&](float rowY, const wchar_t* labelText, int selected,
+                                  const std::array<std::pair<int, const wchar_t*>, 3>& options,
+                                  bool monitorInterval) {
+            auto label = std::make_unique<Label>();
+            label->rc = D2D1::RectF(left, rowY + 4.0f, buttonStart - 12.0f, rowY + 30.0f);
+            label->text = labelText;
+            label->opt.size = 12.0f;
+            label->opt.color = d2d::colors::TextSub();
+            perfCard->children.push_back(std::move(label));
+            for (size_t i = 0; i < options.size(); ++i) {
+                auto button = std::make_unique<Button>();
+                const float bx = buttonStart + static_cast<float>(i) * (buttonWidth + buttonGap);
+                button->rc = D2D1::RectF(bx, rowY, bx + buttonWidth, rowY + 32.0f);
+                button->text = options[i].second;
+                button->style = (selected == options[i].first) ? Button::Primary : Button::Normal;
+                button->onClick = [value = options[i].first, monitorInterval](MainWindow& w) {
+                    auto& store = config::StoreInstance();
+                    auto cfg = store.Snapshot();
+                    if (monitorInterval) cfg.monitorIntervalMs = value;
+                    else cfg.internetCheckIntervalMs = value;
+                    if (!store.Update(cfg)) {
+                        app::MessageBoxInfo(w.Hwnd(), L"Производительность",
+                            L"Не удалось сохранить настройки. Предыдущее значение осталось активным.", MB_ICONERROR);
+                        return;
+                    }
+                    sysmon::MonitorInstance().SetIntervals(cfg.monitorIntervalMs, cfg.internetCheckIntervalMs);
+                    w.RequestRebuild();
+                };
+                perfCard->children.push_back(std::move(button));
+            }
+        };
+
+        addIntervalRow(y + 42.0f, L"Частота CPU / RAM", current.monitorIntervalMs,
+            {{{1000, L"1 сек."}, {2000, L"2 сек."}, {5000, L"5 сек."}}}, true);
+        addIntervalRow(y + 82.0f, L"Проверка сети", current.internetCheckIntervalMs,
+            {{{15000, L"15 сек."}, {30000, L"30 сек."}, {60000, L"60 сек."}}}, false);
+
+        auto memory = std::make_unique<Label>();
+        memory->rc = D2D1::RectF(left, y + 126.0f, right, y + 151.0f);
+        memory->opt.size = 11.5f;
+        memory->opt.color = d2d::colors::Text();
+        memory->dynamic = [] { return CurrentProcessMemorySummaryText(); };
+        perfCard->children.push_back(std::move(memory));
+
+        auto note = std::make_unique<Label>();
+        note->rc = D2D1::RectF(left, y + 153.0f, right, y + 194.0f);
+        note->text = L"Редкий опрос уменьшает пробуждения CPU. Working Set измеряется каждые 5 секунд; история RAM хранится в памяти до закрытия. Колесо мыши прокручивает эту страницу.";
+        note->opt.size = 10.5f;
+        note->opt.color = d2d::colors::TextDim();
+        perfCard->children.push_back(std::move(note));
+    }
+    out.push_back(std::move(perfCard));
+
+    // Keep the entire settings page reachable on smaller laptop screens and
+    // at high DPI. The viewport clips rendering and translates hit-testing.
+    const float contentBottom = y + 202.0f;
+    auto viewport = std::make_unique<ScrollViewport>();
+    viewport->rc = area;
+    viewport->contentHeight = std::max(area.bottom - area.top, contentBottom - area.top);
+    for (size_t i = contentStart; i < out.size(); ++i)
+        viewport->children.push_back(std::move(out[i]));
+    out.erase(out.begin() + static_cast<std::ptrdiff_t>(contentStart), out.end());
+    out.push_back(std::move(viewport));
 }
 
 void MainWindow::BuildWol(std::vector<std::unique_ptr<Widget>>& out,
@@ -1811,8 +2023,8 @@ void MainWindow::BuildAbout(std::vector<std::unique_ptr<Widget>>& out,
     y += 48;
 
     auto card = std::make_unique<Card>();
-    card->rc = D2D1::RectF(area.left, y, area.right, y + 398);
-    card->title = L"Nexus PC Control ZCode 1.6.1";
+    card->rc = D2D1::RectF(area.left, y, area.right, y + 438);
+    card->title = L"Nexus PC Control ZCode 1.7.0";
     {
         const wchar_t* lines[] = {
             L"Управление собственным ПК через личного Telegram-бота.",
@@ -1885,6 +2097,22 @@ void MainWindow::BuildAbout(std::vector<std::unique_ptr<Widget>>& out,
         uninstall->style = Button::Danger;
         uninstall->onClick = [](MainWindow& w) { w.RequestUninstall(); };
         card->children.push_back(std::move(uninstall));
+
+        auto copyDiagnostics = std::make_unique<Button>();
+        copyDiagnostics->rc = D2D1::RectF(area.left + 16, y + 394, area.right - 16, y + 426);
+        copyDiagnostics->text = L"Скопировать безопасный отчёт диагностики";
+        copyDiagnostics->style = Button::Subtle;
+        copyDiagnostics->onClick = [](MainWindow& w) {
+            if (!CopyTextToClipboard(w.Hwnd(), BuildSupportReport())) {
+                app::MessageBoxInfo(w.Hwnd(), L"Диагностика",
+                    L"Не удалось скопировать отчёт в буфер обмена.", MB_ICONERROR);
+                return;
+            }
+            app::MessageBoxInfo(w.Hwnd(), L"Диагностика",
+                L"Отчёт скопирован. В нём нет Bot Token, Telegram ID, ID установки, имени ПК, путей или журналов.",
+                MB_ICONINFORMATION);
+        };
+        card->children.push_back(std::move(copyDiagnostics));
     }
     out.push_back(std::move(card));
 }
@@ -2004,6 +2232,21 @@ LRESULT MainWindow::Proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 mmi->ptMinTrackSize.y = MulDiv(680, (int)dpi, 96);
             }
             return 0;
+        }
+        case WM_MOUSEWHEEL: {
+            if (page_ == Page::Settings) {
+                const float delta = static_cast<float>(GET_WHEEL_DELTA_WPARAM(wp)) / 120.0f;
+                for (auto& widget : widgets_) {
+                    if (auto* viewport = dynamic_cast<ScrollViewport*>(widget.get())) {
+                        viewport->ScrollBy(-delta * 56.0f);
+                        hover_ = nullptr;
+                        pressed_ = nullptr;
+                        InvalidateRect(hwnd, nullptr, FALSE);
+                        return 0;
+                    }
+                }
+            }
+            break;
         }
         case WM_MOUSEMOVE: {
             float s = S();
@@ -2262,7 +2505,10 @@ void MainWindow::Tick() {
             SetTimer(hwnd_, kPageFadeTimerId, 16, nullptr);
         }
     }
-    if (hwnd_) InvalidateRect(hwnd_, nullptr, FALSE);
+    // A hidden/minimized window is served by the tray and does not need
+    // periodic painting. The timer still refreshes tray state above.
+    if (hwnd_ && IsWindowVisible(hwnd_) && !IsIconic(hwnd_))
+        InvalidateRect(hwnd_, nullptr, FALSE);
 }
 
 void MainWindow::ShowPairDialog(const bot::PairRequest& req) {

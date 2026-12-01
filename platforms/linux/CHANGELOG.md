@@ -1,4 +1,78 @@
+## [0.7.1] - 2026-11-30 — Secret Service token storage
+
+### Added
+- Added libsecret-backed freedesktop.org Secret Service storage for Telegram Bot Token. GNOME Keyring and KDE Wallet providers that expose `org.freedesktop.secrets` can be used.
+- Added a one-time migration path from the 0.7.0 plaintext `config.json` token: write to Secret Service, read back and verify the exact token, then atomically replace the config with settings-only JSON. Failed migration leaves the legacy file intact.
+- Added a non-mutating `--doctor` check for Secret Service D-Bus availability. It does not read keyring contents or migrate tokens.
+- Moved GUI config load/save operations to a worker thread so keyring unlock prompts and D-Bus delays do not freeze the Qt event loop.
+- Kept local `--status` and `--processes` commands usable without a configured keyring.
+
+### Security
+- Removed plaintext token serialization from normal config saves. There is no implicit plaintext fallback. When Secret Service is unavailable, locked or missing, token read/save fails explicitly.
+- Config JSON retains owner-only file and directory permissions but stores settings and the Secret Service backend marker only.
+
+### Validation
+- Source and CLI validation is included in this archive. Real libsecret compilation, Secret Service migration, GNOME Keyring/KDE Wallet unlock prompts, Qt GUI runtime and a desktop systemd session must still be verified on a keyring-equipped Linux desktop; they are not claimed as runtime-tested in this container.
+
+## [0.7.0] - 2026-11-30 — diagnostics and reliability
+
+### Added
+- Added a read-only `--doctor` command for config ownership/modes, Telegram setup state, libcurl TLS/HTTPS support and the single-instance lock. It does not contact Telegram or print secrets.
+
+### Fixed
+- Guarded the config write loop against a zero-byte write to prevent a possible infinite loop.
+- GUI and diagnostic report version strings now use the single CMake `NEXUS_VERSION` definition.
+
+### Validation
+- CLI, CTest and static source audits are included in the build script. Qt6 GUI compile/runtime and live Telegram E2E remain outstanding where not run.
+
+## [0.6.6] - 2026-11-30 — memory accounting and startup responsiveness
+
+### Fixed
+- Measure the GUI and separately managed Telegram agent RSS independently by PID; display both and their summed RSS.
+- Replace the arbitrary ±10% estimate with actual 60-second minimum / average / maximum measurements.
+- Query `MainPID` for the systemd-managed agent so memory reporting also works when the agent is not a GUI child process.
+- Make initial systemd lookup asynchronous when opening the Settings page.
+
+### Validation
+- Linux CLI Release build and CTest 2/2 pass. GUI source audits and static security checks pass. Qt6 GUI compilation/runtime still requires a Qt6 development environment and a real CachyOS/KDE session.
+
+## [0.6.5] - 2026-11-30 — responsiveness and configurable performance
+
+### Improved
+- Moved both the GUI process-list scan and passive systemd state probing to dedicated worker threads. Qt widget updates are posted back to the GUI thread, so slow `/proc` and `systemctl` calls no longer block the event loop.
+- Replaced the O(N²) PID comparison with a reserved PID hash index, reducing the baseline-to-current lookup to expected O(N).
+- Reduced per-process parsing allocations by extracting only the required fields from `/proc/<pid>/stat`.
+- Stopped scanning the remainder of `/proc/meminfo` once both total and available memory values have been read.
+- Moved passive systemd state polling off the GUI thread; its default interval is 10 seconds and can be set to 10/30/60 seconds. User-triggered actions and window-close checks still request a fresh state.
+
+- Added separate settings for system statistics (1.2/2/5 seconds), network-address refresh (10/30/60 seconds), and systemd state refresh (10/30/60 seconds).
+- Added separate GUI and Telegram-agent RSS measurements by PID plus a rolling 60-second min/average/max history; process-list sampling remains manual.
+### Preserved
+- CLI `--processes` and Telegram `/processes` retain their two-snapshot CPU sampling behavior.
+- Telegram commands, configuration format, systemd service behavior and power-control actions are unchanged.
+
+### Validation
+- CLI build, CTest, CLI smoke, security, GUI source-contract and optimization audits are included in this source patch.
+- Qt GUI compilation and desktop runtime testing require a Qt 6 development environment and a real Linux desktop session.
+
 # Changelog — NexusPC Control for Linux
+
+## [0.6.0] - 2026-11-30 — dashboard information and first-sample responsiveness
+
+### Improved
+- Expanded the dashboard with a dedicated root-filesystem usage meter, load averages, logical CPU count, local IPv4 addresses and a visible last-refresh time.
+- Kept the dashboard network summary local-only; it does not query an external IP service.
+- Expanded the clipboard diagnostic report with the new system metrics while continuing to exclude Bot Token and Telegram ID.
+- Added a minimum height and more balanced spacing to metric cards so the new disk meter remains readable.
+
+### Fixed
+- Removed the 250 ms sleep from the first CPU snapshot. The first reading now establishes a baseline and reports 0% until the next sample instead of freezing the Qt GUI during startup.
+
+### Validation
+- Added CTest coverage for system snapshot bounds, byte/uptime formatting and local network summary availability.
+- The local CLI build, CTest, smoke checks and source audits were run. Qt6 GUI compilation and runtime validation remained pending on a Qt6-equipped desktop environment.
+- CachyOS/KDE runtime, live Telegram delivery and physical power-operation testing remain target-system checks.
 
 ## [0.5.0] - 2026-11-29
 

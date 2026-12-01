@@ -6,8 +6,8 @@
 1 24 "@NEXUS_RESOURCE_DIR@/app.manifest"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 1,3,0,0
- PRODUCTVERSION 1,3,0,0
+ FILEVERSION 1,7,0,0
+ PRODUCTVERSION 1,7,0,0
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
  FILEOS VOS_NT_WINDOWS32
@@ -20,12 +20,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Nexus PC Control"
             VALUE "FileDescription", "Nexus PC Control - remote PC management via Telegram"
-            VALUE "FileVersion", "1.6.1.0"
+            VALUE "FileVersion", "1.7.0.0"
             VALUE "InternalName", "NexusPCControl"
             VALUE "LegalCopyright", "MIT License"
             VALUE "OriginalFilename", "NexusPCControl.exe"
             VALUE "ProductName", "Nexus PC Control"
-            VALUE "ProductVersion", "1.6.1.0"
+            VALUE "ProductVersion", "1.7.0.0"
         END
     END
     BLOCK "VarFileInfo"

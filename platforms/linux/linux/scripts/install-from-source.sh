@@ -9,18 +9,19 @@ check_missing() {
   missing=()
   for cmd in cmake c++ pkg-config python3; do need_cmd "$cmd" || missing+=("$cmd"); done
   pkg-config --exists libcurl 2>/dev/null || missing+=("libcurl-dev")
+  pkg-config --exists libsecret-1 2>/dev/null || missing+=("libsecret development files")
   pkg-config --exists Qt6Widgets 2>/dev/null || missing+=("Qt6 Widgets")
 }
 show_dependency_hint() {
   echo "Не найдены компоненты сборки: ${missing[*]}"
   if command -v pacman >/dev/null 2>&1; then
-    echo "Для CachyOS / Arch: sudo pacman -S --needed base-devel cmake pkgconf curl qt6-base python"
+    echo "Для CachyOS / Arch: sudo pacman -S --needed base-devel cmake pkgconf curl libsecret qt6-base python"
   elif command -v apt-get >/dev/null 2>&1; then
-    echo "Для Debian / Ubuntu: sudo apt-get install build-essential cmake pkg-config libcurl4-openssl-dev qt6-base-dev python3"
+    echo "Для Debian / Ubuntu: sudo apt-get install build-essential cmake pkg-config libcurl4-openssl-dev libsecret-1-dev qt6-base-dev python3"
   elif command -v dnf >/dev/null 2>&1; then
-    echo "Для Fedora: sudo dnf install gcc-c++ cmake pkgconf-pkg-config libcurl-devel qt6-qtbase-devel python3"
+    echo "Для Fedora: sudo dnf install gcc-c++ cmake pkgconf-pkg-config libcurl-devel libsecret-devel qt6-qtbase-devel python3"
   else
-    echo "Установи CMake, C++ compiler, pkg-config, Python 3, libcurl development files и Qt 6 Widgets."
+    echo "Установи CMake, C++ compiler, pkg-config, Python 3, libcurl, libsecret development files и Qt 6 Widgets."
   fi
 }
 install_dependencies() {
@@ -29,11 +30,11 @@ install_dependencies() {
     return 1
   fi
   if command -v pacman >/dev/null 2>&1; then
-    sudo pacman -S --needed base-devel cmake pkgconf curl qt6-base python
+    sudo pacman -S --needed base-devel cmake pkgconf curl libsecret qt6-base python
   elif command -v apt-get >/dev/null 2>&1; then
-    sudo apt-get install build-essential cmake pkg-config libcurl4-openssl-dev qt6-base-dev python3
+    sudo apt-get install build-essential cmake pkg-config libcurl4-openssl-dev libsecret-1-dev qt6-base-dev python3
   elif command -v dnf >/dev/null 2>&1; then
-    sudo dnf install gcc-c++ cmake pkgconf-pkg-config libcurl-devel qt6-qtbase-devel python3
+    sudo dnf install gcc-c++ cmake pkgconf-pkg-config libcurl-devel libsecret-devel qt6-qtbase-devel python3
   else
     echo "Автоматическая установка зависимостей для этого дистрибутива не настроена." >&2
     return 1
@@ -68,7 +69,7 @@ if ((${#missing[@]})); then
 fi
 
 printf '\n==> Сборка CLI и Qt6 GUI\n'
-cmake -S "$ROOT/linux" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_INSTALL_DOCDIR=share/doc/nexus-pc-control
+cmake -S "$ROOT/linux" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_INSTALL_DOCDIR=share/doc/nexus-pc-control -DNEXUS_REQUIRE_LIBSECRET=ON
 cmake --build "$BUILD_DIR" --parallel "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)"
 ctest --test-dir "$BUILD_DIR" --output-on-failure
 if [[ ! -x "$BUILD_DIR/nexus-pc-control-gui" ]]; then

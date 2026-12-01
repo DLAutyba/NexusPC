@@ -9,10 +9,12 @@
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
+#include <limits>
 #include <sstream>
 #include <string_view>
 #include <thread>
 #include <mutex>
+#include <unordered_map>
 #include <unistd.h>
 #include <sys/statvfs.h>
 #include <ifaddrs.h>
@@ -43,6 +45,7 @@ std::pair<std::uint64_t, std::uint64_t> ReadMemory() {
     while (in >> key >> value >> unit) {
         if (key == "MemTotal:") total = value * 1024;
         else if (key == "MemAvailable:") available = value * 1024;
+        if (total != 0 && available != 0) break;
     }
     if (total == 0) return {0, 0};
     if (available > total) available = total;
@@ -76,23 +79,36 @@ bool ReadOneProcess(int pid, RawProcess& out) {
     std::ifstream in(path);
     std::string line;
     if (!std::getline(in, line)) return false;
+    const auto open = line.find('(');
     const auto close = line.rfind(')');
-    if (close == std::string::npos || close + 2 >= line.size()) return false;
+    if (open == std::string::npos || close == std::string::npos ||
+        close <= open || close + 2 >= line.size()) return false;
+
     out.pid = pid;
-    out.name = line.substr(line.find('(') + 1, close - line.find('(') - 1);
+    out.name = line.substr(open + 1, close - open - 1);
     std::istringstream rest(line.substr(close + 2));
-    std::vector<std::string> fields;
     std::string field;
-    while (rest >> field) fields.push_back(field);
-    // fields start at proc stat field 3 (state); utime/stime are 14/15,
-    // starttime is 22 and RSS is 24.
-    if (fields.size() <= 21) return false;
-    try {
-        out.ticks = std::stoull(fields[11]) + std::stoull(fields[12]);
-        out.startTimeTicks = std::stoull(fields[19]);
-        const long long rss = std::stoll(fields[21]);
-        out.rssPages = rss > 0 ? static_cast<std::uint64_t>(rss) : 0;
-    } catch (...) { return false; }
+    std::uint64_t userTicks = 0, systemTicks = 0;
+    long long rss = 0;
+
+    // The remaining stream starts at proc stat field 3 (state). Extract only
+    // fields 14, 15, 22 and 24 instead of allocating a vector for every field.
+    for (int fieldNumber = 3; fieldNumber <= 24; ++fieldNumber) {
+        if (!(rest >> field)) return false;
+        try {
+            switch (fieldNumber) {
+                case 14: userTicks = std::stoull(field); break;
+                case 15: systemTicks = std::stoull(field); break;
+                case 22: out.startTimeTicks = std::stoull(field); break;
+                case 24: rss = std::stoll(field); break;
+                default: break;
+            }
+        } catch (...) {
+            return false;
+        }
+    }
+    out.ticks = userTicks + systemTicks;
+    out.rssPages = rss > 0 ? static_cast<std::uint64_t>(rss) : 0;
     return true;
 }
 
@@ -120,19 +136,21 @@ SystemSnapshot ReadSystemSnapshot() {
     static CpuTicks previous{};
     static bool initialized = false;
     std::lock_guard<std::mutex> cpuLock(cpuMutex);
-    if (!initialized) {
-        previous = ReadCpuTicks();
-        initialized = true;
-        std::this_thread::sleep_for(std::chrono::milliseconds(250));
-    }
     const CpuTicks current = ReadCpuTicks();
-    if (current.total > previous.total) {
-        const auto totalDelta = current.total - previous.total;
-        const auto idleDelta = current.idle >= previous.idle ? current.idle - previous.idle : 0;
-        snap.cpuPercent = 100.0 * static_cast<double>(totalDelta - std::min(totalDelta, idleDelta)) /
-                          static_cast<double>(totalDelta);
+    if (!initialized) {
+        // The first sample only establishes a baseline. Do not sleep on the GUI
+        // thread just to manufacture an initial CPU percentage.
+        previous = current;
+        initialized = true;
+    } else {
+        if (current.total > previous.total) {
+            const auto totalDelta = current.total - previous.total;
+            const auto idleDelta = current.idle >= previous.idle ? current.idle - previous.idle : 0;
+            snap.cpuPercent = 100.0 * static_cast<double>(totalDelta - std::min(totalDelta, idleDelta)) /
+                              static_cast<double>(totalDelta);
+        }
+        previous = current;
     }
-    previous = current;
 
     const auto [used, total] = ReadMemory();
     snap.ramUsedBytes = used;
@@ -165,21 +183,55 @@ std::vector<ProcessInfo> ReadTopProcesses(std::size_t limit) {
     const auto first = ReadRawProcesses();
     std::this_thread::sleep_for(std::chrono::milliseconds(900));
     const auto second = ReadRawProcesses();
+
+    // PID-index the baseline once. The previous nested linear search made the
+    // comparison O(N^2) on systems with many short-lived processes.
+    std::unordered_map<int, RawProcess> previousByPid;
+    previousByPid.reserve(first.size());
+    for (const auto& process : first)
+        previousByPid.emplace(process.pid, process);
+
     std::vector<ProcessInfo> out;
+    out.reserve(second.size());
     const long ticksPerSecond = ::sysconf(_SC_CLK_TCK);
     const long pageSize = ::sysconf(_SC_PAGESIZE);
     for (const auto& now : second) {
-        const auto prev = std::find_if(first.begin(), first.end(), [&](const RawProcess& p) { return p.pid == now.pid; });
+        const auto prev = previousByPid.find(now.pid);
         double cpu = 0.0;
-        if (prev != first.end() && now.startTimeTicks == prev->startTimeTicks &&
-            now.ticks >= prev->ticks && ticksPerSecond > 0)
-            cpu = static_cast<double>(now.ticks - prev->ticks) / static_cast<double>(ticksPerSecond) / 0.9 * 100.0;
-        const double ram = static_cast<double>(now.rssPages) * static_cast<double>(pageSize > 0 ? pageSize : 4096) / (1024.0 * 1024.0);
+        if (prev != previousByPid.end() && now.startTimeTicks == prev->second.startTimeTicks &&
+            now.ticks >= prev->second.ticks && ticksPerSecond > 0) {
+            cpu = static_cast<double>(now.ticks - prev->second.ticks) /
+                  static_cast<double>(ticksPerSecond) / 0.9 * 100.0;
+        }
+        const double ram = static_cast<double>(now.rssPages) *
+                           static_cast<double>(pageSize > 0 ? pageSize : 4096) /
+                           (1024.0 * 1024.0);
         out.push_back({now.pid, now.name, cpu, ram});
     }
-    std::sort(out.begin(), out.end(), [](const ProcessInfo& a, const ProcessInfo& b) { return a.cpuPercent > b.cpuPercent; });
+    std::sort(out.begin(), out.end(), [](const ProcessInfo& a, const ProcessInfo& b) {
+        return a.cpuPercent > b.cpuPercent;
+    });
     if (out.size() > limit) out.resize(limit);
     return out;
+}
+
+
+std::uint64_t ReadProcessRssBytes(int pid) {
+    if (pid <= 0) return 0;
+    std::ifstream in("/proc/" + std::to_string(pid) + "/statm");
+    std::uint64_t totalPages = 0;
+    std::uint64_t residentPages = 0;
+    if (!(in >> totalPages >> residentPages)) return 0;
+    (void)totalPages;
+    const long pageSize = ::sysconf(_SC_PAGESIZE);
+    const std::uint64_t pageBytes = pageSize > 0
+        ? static_cast<std::uint64_t>(pageSize) : 4096ULL;
+    if (residentPages > std::numeric_limits<std::uint64_t>::max() / pageBytes) return 0;
+    return residentPages * pageBytes;
+}
+
+std::uint64_t ReadCurrentProcessRssBytes() {
+    return ReadProcessRssBytes(static_cast<int>(::getpid()));
 }
 
 std::string FormatBytes(std::uint64_t bytes) {
